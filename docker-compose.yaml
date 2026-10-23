@@ -1,0 +1,37 @@
+services:
+  scoretab:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: scoretab
+    restart: unless-stopped
+    ports:
+      - "22223:3000"
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      - NODE_ENV=production
+      - PORT=3000
+      - DATA_DIR=/app/data
+    volumes:
+      - scoretab_data:/app/data
+    networks:
+      - default
+      - cloudflare
+    healthcheck:
+      test: ["CMD", "wget", "--quiet", "--tries=1", "--spider", "http://localhost:3000/api/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 15s
+
+networks:
+  default:
+    driver: bridge
+  cloudflare:
+    external: true
+    name: cloudflare-tunnel-net
+
+volumes:
+  scoretab_data:
