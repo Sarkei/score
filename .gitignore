@@ -9,7 +9,6 @@ coverage/
 !.env.example
 
 # System
-.DS_Store
 Thumbs.db
 desktop.ini
 
@@ -20,16 +19,11 @@ desktop.ini
 *.swo
 
 # Logs und Temp
-*.log
 *.tmp
 
 # Node
-node_modules/
-dist/
-build/
 .next/
 .nuxt/
-coverage/
 *.tsbuildinfo
 npm-debug.log*
 yarn-error.log*
