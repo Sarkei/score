@@ -1,6 +1,0 @@
-{
-  "name": "ScoreTab",
-  "description": "Minimalistischer und moderner Punktezähler für Kartenspiele und Brettspiele mit Spieler- und Teamverwaltung, historischen Spielstatistiken und Zielpunktberechnungen.",
-  "requestFramePermissions": [],
-  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
-}
