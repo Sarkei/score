@@ -1,0 +1,198 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+}
+
+:root {
+  --vv-keyboard-inset: 0px;
+  --score-keypad-height: 0px;
+}
+
+/* Hide scrollbars globally across all elements while maintaining native scrolling */
+* {
+  scrollbar-width: none; /* Firefox */
+  -ms-overflow-style: none; /* IE and Edge */
+}
+
+*::-webkit-scrollbar {
+  display: none; /* Chrome, Safari, Opera */
+}
+
+/* FAB: weiche Bewegung beim Anheben über Tastatur/Keypad */
+.mobile-fab-anchor {
+  transition: bottom 180ms ease-out;
+}
+
+/* Score entry inputs – große Touch-Ziele, zentrierte Ziffern + ± */
+.score-cell-row {
+  @apply flex items-stretch gap-1 w-full min-w-0;
+}
+
+.score-cell-input {
+  @apply flex-1 min-w-0 px-1.5 sm:px-2 py-2.5 sm:py-3 text-center text-base sm:text-lg font-mono font-bold tabular-nums;
+  @apply bg-white dark:bg-slate-950 text-slate-900 dark:text-slate-50;
+  @apply border-2 border-slate-300 dark:border-slate-600 rounded-xl;
+  @apply focus:outline-none focus:ring-2 focus:ring-indigo-500/40 focus:border-indigo-500;
+  @apply transition-all min-h-[44px];
+}
+
+.score-sign-toggle {
+  @apply shrink-0 min-h-[44px] min-w-[44px] px-1.5;
+  @apply rounded-xl border-2 border-slate-300 dark:border-slate-600;
+  @apply bg-slate-100 dark:bg-slate-900 text-slate-800 dark:text-slate-100;
+  @apply text-base sm:text-lg font-mono font-bold leading-none;
+  @apply active:bg-indigo-100 dark:active:bg-indigo-950/50;
+  @apply hover:border-indigo-400 dark:hover:border-indigo-500;
+  @apply focus:outline-none focus:ring-2 focus:ring-indigo-500/40;
+  @apply touch-manipulation select-none cursor-pointer;
+}
+
+/* On-Screen Zahlenpad (Mobile) – inkl. Minus */
+.score-keypad {
+  @apply fixed inset-x-0 bottom-0 z-50;
+  @apply bg-slate-100/95 dark:bg-slate-950/95 backdrop-blur-md;
+  @apply border-t-2 border-slate-300 dark:border-slate-700;
+  @apply px-3 pt-2 pb-[max(0.75rem,env(safe-area-inset-bottom))] shadow-[0_-8px_30px_rgba(0,0,0,0.12)];
+}
+
+.score-keypad-label {
+  @apply text-center text-[11px] font-mono font-bold uppercase tracking-wider;
+  @apply text-slate-500 dark:text-slate-400 mb-2 truncate;
+}
+
+.score-keypad-grid {
+  @apply grid grid-cols-3 gap-2 max-w-md mx-auto;
+}
+
+.score-keypad-key {
+  @apply min-h-[48px] rounded-xl text-xl font-mono font-bold;
+  @apply bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-50;
+  @apply border-2 border-slate-300 dark:border-slate-700;
+  @apply active:bg-indigo-100 dark:active:bg-indigo-950/40;
+  @apply touch-manipulation select-none cursor-pointer;
+}
+
+.score-keypad-key-sign {
+  @apply text-2xl text-indigo-700 dark:text-indigo-300 bg-indigo-50 dark:bg-indigo-950/40;
+  @apply border-indigo-300 dark:border-indigo-700;
+}
+
+.score-keypad-done {
+  @apply mt-2 w-full max-w-md mx-auto block min-h-[44px] rounded-xl;
+  @apply bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-sm;
+  @apply touch-manipulation cursor-pointer;
+}
+
+/* Platz für Keypad unter gesamtem Spiel-Content (nicht nur Matrix-Card) */
+.active-game-shell.has-score-keypad {
+  padding-bottom: calc(var(--score-keypad-height, 18rem) + 1.25rem);
+}
+
+/* Punkte-Matrix – besserer Kontrast im Light Mode */
+.score-matrix-card {
+  @apply bg-white dark:bg-slate-950 border-2 border-slate-300 dark:border-slate-800 rounded-2xl overflow-hidden shadow-sm;
+}
+
+.score-matrix-card .score-matrix-header {
+  @apply px-4 py-3 border-b-2 border-slate-300 dark:border-slate-800 bg-slate-100 dark:bg-slate-900/50;
+}
+
+.score-matrix-scroll {
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior-x: contain;
+  touch-action: pan-x pan-y;
+}
+
+.score-matrix-table th.score-matrix-round-col,
+.score-matrix-table td.score-matrix-round-col {
+  @apply bg-slate-100 dark:bg-slate-900 border-r-2 border-slate-300 dark:border-slate-700;
+}
+
+.score-matrix-table th.score-matrix-player-col,
+.score-matrix-table td.score-matrix-player-col {
+  @apply border-r border-slate-300 dark:border-slate-800;
+}
+
+.score-matrix-table thead tr {
+  @apply border-b-2 border-slate-300 dark:border-slate-700 bg-slate-100 dark:bg-slate-900;
+}
+
+.score-matrix-table tbody tr {
+  @apply border-b border-slate-200 dark:border-slate-800;
+}
+
+.score-matrix-table tbody tr:hover {
+  @apply bg-slate-50 dark:bg-slate-900/30;
+}
+
+.score-matrix-table tfoot tr {
+  @apply border-t-2 border-slate-300 dark:border-slate-700 bg-slate-100 dark:bg-slate-900;
+}
+
+.score-matrix-table .score-matrix-new-row {
+  @apply bg-indigo-50 dark:bg-indigo-950/20 border-t-2 border-indigo-300 dark:border-indigo-800;
+}
+
+.score-matrix-table .score-matrix-new-row td.score-matrix-round-col {
+  @apply bg-indigo-100 dark:bg-indigo-950/30;
+}
+
+.score-matrix-th-drag {
+  @apply cursor-grab active:cursor-grabbing select-none;
+}
+
+.score-matrix-th-drag.score-matrix-th-dragging {
+  @apply opacity-50 ring-2 ring-indigo-400;
+}
+
+.score-matrix-th-drag.score-matrix-th-drop-target {
+  @apply bg-indigo-100 dark:bg-indigo-950/40 ring-2 ring-indigo-500;
+}
+
+/* Kompakte Matrix auf schmalen Screens */
+@media (max-width: 639px) {
+  .score-matrix-card .score-matrix-header {
+    @apply px-3 py-2.5;
+  }
+
+  .score-matrix-table th.score-matrix-player-col,
+  .score-matrix-table td.score-matrix-player-col {
+    min-width: 4.75rem;
+    max-width: 6.5rem;
+    padding-left: 0.25rem;
+    padding-right: 0.25rem;
+  }
+
+  .score-matrix-table th.score-matrix-round-col,
+  .score-matrix-table td.score-matrix-round-col {
+    width: 2.75rem;
+    min-width: 2.75rem;
+    padding-left: 0.25rem;
+    padding-right: 0.25rem;
+  }
+
+  .score-cell-input {
+    @apply text-sm py-2 px-1 min-h-[40px] rounded-lg border;
+  }
+
+  .score-cell-row {
+    @apply gap-0.5;
+  }
+
+  .score-matrix-player-name {
+    @apply text-xs leading-tight;
+  }
+
+  .score-matrix-subtotal {
+    @apply text-[10px] leading-none;
+  }
+
+  .score-matrix-table tbody tr:hover {
+    background-color: transparent;
+  }
+}
