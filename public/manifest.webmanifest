@@ -1,12 +1,12 @@
 {
   "name": "ScoreTab",
   "short_name": "Score",
+  "description": "ScoreTab — eigene App.",
   "start_url": "/",
-  "scope": "/",
   "display": "standalone",
-  "orientation": "portrait",
-  "background_color": "#4f46e5",
-  "theme_color": "#4f46e5",
+  "background_color": "#0e1211",
+  "theme_color": "#101312",
+  "lang": "de",
   "icons": [
     {
       "src": "/icon-192.png",
@@ -25,6 +25,11 @@
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "maskable"
+    },
+    {
+      "src": "/apple-touch-icon.png",
+      "sizes": "180x180",
+      "type": "image/png"
     }
   ]
 }
