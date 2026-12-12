@@ -1,11 +1,28 @@
 # ScoreTab
 
-Punktezähler für Karten- und Brettspielrunden. Die App verwaltet Spieler, Regel-Vorlagen und beliebig viele
-laufende Partien, hält nach jeder Runde den Stand fest und wertet abgeschlossene Spiele aus. Sie läuft als
-Container auf einem NAS (Synology/Container Manager), liefert Frontend und API aus einem Express-Prozess und
-speichert den Zustand in SQLite.
+**Der Punktezähler für den Spieleabend.** Spieler anlegen, Regel-Vorlage wählen, Runde für Runde
+eintragen — die App rechnet Zwischenstände, prüft das Rundenlimit und kümmert sich um die
+Siegerermittlung. Läuft im Browser, auf dem Handy und als installierbare App, offline weiter.
+
+![Neues Spiel](docs/bilder/neues-spiel-desktop-hell.png)
+
+## Was es löst
+
+Wer Kniffel, Wizard oder Doppelkopf mit mehreren Tischen spielt, führt sonst drei Zettel. ScoreTab
+kennt die Gewinnregeln (höchste gewinnt, niedrigste gewinnt, Zielpunkt erreicht), mehrere parallele
+Partien, Team-Modus und eine Historie mit Bestenliste — auf jedem Gerät derselbe Stand.
 
 ## Funktionen
+
+| | |
+| --- | --- |
+| ![Bestenliste](docs/bilder/bestenliste-desktop-dunkel.png) | **Bestenliste** — Spiele, Siege, Winrate und Ø Punkte je Spieler, sortierbar, mit Verteilung der Spieltypen. |
+| ![Historie](docs/bilder/historie-desktop-hell.png) | **Historie** — jede abgeschlossene Partie mit Rundendetails, filterbar nach Spieltyp, Spieler und Zeitraum. |
+| ![Spieler](docs/bilder/spieler-desktop-hell.png) | **Spieler und Gruppen** — Personen anlegen, zu Gruppen bündeln, mit einem Klick in eine Runde laden. |
+| ![Handy](docs/bilder/neues-spiel-mobil-dunkel.png) | **Am Handy** — dieselbe App, schwebendes Menü, eigenes Zahlenpad mit Minus für Touch-Geräte. |
+
+## Im Detail
+
 
 - **Spieler und Gruppen**: Spieler anlegen/löschen, zu benannten Gruppen bündeln, Gruppe mit einem Klick in eine Runde laden.
 - **Regel-Vorlagen (Presets)**: Gewinnregel (höchste gewinnt, niedrigste gewinnt, erster über Zielpunkt, Zielpunkt beendet), Zielpunktzahl, Einzel- oder Teammodus, min./max. Spielerzahl, Rundenlimit pro Spieleranzahl plus generelles Limit. Zwei Vorlagen sind vorgegeben (Wizard, Witches mit 10 Runden).
@@ -83,6 +100,25 @@ npm run build && npm run build:server && npm start
 
 Typen prüfen: `npm run lint` (entspricht `tsc --noEmit`).
 
+## Deploy auf den eigenen Server
+
+Die Produktion liegt getrennt vom Git-Checkout (`/volume1/docker/compose_files/score`). Das
+Skript baut das Image aus dem Repo, sichert den Vorstand als `score-scoretab:rollback-<datum>-<sha>`
+und startet den Container im Compose-Verzeichnis:
+
+```bash
+./scripts/deploy.sh
+curl -fsS https://score.nas-timgreen.com/api/version
+```
+
+`GET /api/version` nennt Version und Commit — ohne diese Antwort bleibt „ist der Deploy
+angekommen?" eine Vermutung. Vorher lief die Produktion auf einem Image vom 10.11.
+
+### Bilder neu erzeugen
+
+`scripts/shot-config.json` beschreibt Ansichten und Themes; das Skript liegt im Agenten-Stack
+(`tools/shots.cjs`, Playwright-Container).
+
 ## Konfiguration
 
 `PORT`, `DATA_DIR`, `NODE_ENV`, `DISABLE_HMR`, `GEMINI_API_KEY`, `APP_URL`
@@ -95,3 +131,5 @@ Typen prüfen: `npm run lint` (entspricht `tsc --noEmit`).
 - `docker-compose.yaml` nutzt das externe Netzwerk `cloudflare-tunnel-net`. Existiert es nicht, den `networks`-Block am Service und der globalen Definition entfernen.
 - Persistente Daten liegen im Volume `scoretab_data` unter `/app/data`; ein Löschen des Volumes setzt die App auf die Standardvorlagen zurück.
 - Der Test in `src/lib/scoreInput.test.ts` hat kein npm-Skript; er läuft direkt über `npx tsx src/lib/scoreInput.test.ts`.
+- Die Oberfläche nutzt noch das AI-Studio-Template (eigene Akzentfarbe, Sidebar) statt des
+  gemeinsamen Gerüsts aus `src/design/` — der nächste größere Schritt.

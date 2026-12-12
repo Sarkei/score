@@ -106,6 +106,14 @@ async function readFullState(): Promise<PersistedState> {
 const app = express();
 app.use(express.json({ limit: "2mb" }));
 
+app.get("/api/version", (_req, res) => {
+  res.json({
+    name: "scoretab",
+    version: process.env.APP_VERSION ?? "0.0.0",
+    sha: process.env.GIT_SHA ?? "dev",
+  });
+});
+
 app.get("/api/health", (_req, res) => {
   res.json({ ok: true, service: "scoretab", dbPath });
 });

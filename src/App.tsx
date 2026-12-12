@@ -296,7 +296,7 @@ export default function App() {
               <h1 className="text-base font-sans font-bold text-slate-950 dark:text-slate-50 tracking-tight leading-none">
                 ScoreTab
               </h1>
-              <span className="text-[10px] text-slate-404 font-mono">Punkte-Matrix v2.0</span>
+              <span className="text-[10px] text-slate-400 font-mono">Punkte-Matrix v2.0</span>
             </div>
           </div>
 
@@ -343,7 +343,7 @@ export default function App() {
 
         {/* Desktop Footer (Static metadata info panel) */}
         <div className="p-4 border-t border-slate-100 dark:border-slate-800 hidden md:block">
-          <p className="text-[10px] text-slate-404 dark:text-slate-500 leading-normal font-sans">
+          <p className="text-[10px] text-slate-400 dark:text-slate-500 leading-normal font-sans">
             ScoreTab &copy; 2026. Offline-fähig und werbefrei. All-Zeit-Scores werden sicher lokal gespeichert.
           </p>
         </div>

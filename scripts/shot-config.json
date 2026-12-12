@@ -1,0 +1,45 @@
+{
+  "basis": "https://score.nas-timgreen.com",
+  "aus": "docs/bilder",
+  "faelle": [
+    {
+      "name": "neues-spiel-desktop-hell",
+      "pfad": "/",
+      "mobil": false,
+      "schema": "light"
+    },
+    {
+      "name": "neues-spiel-mobil-dunkel",
+      "pfad": "/",
+      "mobil": true,
+      "schema": "dark"
+    },
+    {
+      "name": "bestenliste-desktop-dunkel",
+      "pfad": "/",
+      "mobil": false,
+      "schema": "dark",
+      "klicks": [
+        "Bestenliste"
+      ]
+    },
+    {
+      "name": "spieler-desktop-hell",
+      "pfad": "/",
+      "mobil": false,
+      "schema": "light",
+      "klicks": [
+        "Spieler"
+      ]
+    },
+    {
+      "name": "historie-desktop-hell",
+      "pfad": "/",
+      "mobil": false,
+      "schema": "light",
+      "klicks": [
+        "Historie"
+      ]
+    }
+  ]
+}

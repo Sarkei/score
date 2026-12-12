@@ -1,6 +1,9 @@
 # Build stage
 FROM node:20-alpine AS builder
 
+ARG GIT_SHA=dev
+ARG APP_VERSION=0.0.0
+
 WORKDIR /app
 
 RUN apk add --no-cache libc6-compat python3 make g++
@@ -17,6 +20,10 @@ RUN npm run build:server
 
 # Runtime stage
 FROM node:20-alpine
+
+ARG GIT_SHA=dev
+ARG APP_VERSION=0.0.0
+ENV GIT_SHA=$GIT_SHA APP_VERSION=$APP_VERSION
 
 WORKDIR /app
 

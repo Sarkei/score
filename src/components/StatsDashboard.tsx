@@ -201,7 +201,7 @@ export default function StatsDashboard({ history, players }: StatsDashboardProps
                 </tbody>
               </table>
             </div>
-            <div className="text-[10px] text-slate-404 font-mono text-right mt-1">
+            <div className="text-[10px] text-slate-400 font-mono text-right mt-1">
               * Klicke Spaltenüberschriften zum Sortieren (Winrate, Spiele, Siege...)
             </div>
           </div>

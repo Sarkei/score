@@ -602,14 +602,14 @@ export default function PlayerManager({
                     <h3 className="text-base font-sans font-semibold text-slate-900 dark:text-slate-50 tracking-tight">
                       Spieler-Profil: {detailPlayer.name}
                     </h3>
-                    <p className="text-[10px] font-mono text-slate-404 mt-0.5">
+                    <p className="text-[10px] font-mono text-slate-400 mt-0.5">
                       Mitglied seit {new Date(detailPlayer.createdAt).toLocaleDateString('de-DE')}
                     </p>
                   </div>
                 </div>
                 <button
                   onClick={() => setSelectedPlayerDetailId(null)}
-                  className="p-1.5 hover:bg-slate-200/60 dark:hover:bg-slate-800/60 text-slate-404 hover:text-slate-600 dark:hover:text-slate-200 rounded-lg transition-colors cursor-pointer"
+                  className="p-1.5 hover:bg-slate-200/60 dark:hover:bg-slate-800/60 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 rounded-lg transition-colors cursor-pointer"
                 >
                   <X className="w-4 h-4" />
                 </button>

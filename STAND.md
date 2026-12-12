@@ -1,4 +1,4 @@
-# Stand ScoreTab — 03.12.2026
+# Stand ScoreTab — 12.12.2026
 
 ## Läuft
 
@@ -21,6 +21,12 @@ Frontend und API in einem Express-Prozess, SQLite.
 - **Windows-App** als Electron/NSIS-Setup und portable EXE.
 
 ## Zuletzt geändert
+
+- 12.12.2026 — 2.0.0 ausgeliefert: `/api/version`, `scripts/deploy.sh`, README mit Bildern aus
+  der laufenden App. Produktion lief zuvor auf einem Image vom 10.11.; `text-slate-404`
+  (kein gültiger Tailwind-Wert) in vier Dateien korrigiert, Paketversion 0.0.0 → 2.0.0
+  passend zum Badge „Punkte-Matrix v2.0". Offen: Oberfläche noch im AI-Studio-Stil, nicht im
+  gemeinsamen Gerüst.
 
 - 03.12.2026 — Dokumentation auf den gemeinsamen Standard
 - 03.12.2026 — CI und Dependabot eingerichtet

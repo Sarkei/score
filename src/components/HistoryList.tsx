@@ -227,7 +227,7 @@ export default function HistoryList({ history, players, onDeleteGame }: HistoryL
                         <span className="px-2 py-0.5 text-[9px] font-mono uppercase bg-slate-100 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded text-slate-600 dark:text-slate-400">
                           {game.settings.name || 'Generisches Spiel'}
                         </span>
-                        <span className="text-[10px] font-mono text-slate-404 flex items-center gap-1">
+                        <span className="text-[10px] font-mono text-slate-400 flex items-center gap-1">
                           <Calendar className="w-3.5 h-3.5 text-slate-350" />
                           {gameDate}
                         </span>
@@ -327,7 +327,7 @@ export default function HistoryList({ history, players, onDeleteGame }: HistoryL
                     <h3 className="text-sm font-sans font-bold text-slate-900 dark:text-slate-50 tracking-tight block truncate">
                       {detailGameObj.gameName}
                     </h3>
-                    <p className="text-[10px] font-mono text-slate-404 mt-0.5">
+                    <p className="text-[10px] font-mono text-slate-400 mt-0.5">
                       {detailGameObj.settings.name || 'Spielrunde'} &bull; Beendet am {new Date(detailGameObj.completedAt || detailGameObj.startedAt).toLocaleString('de-DE')}
                     </p>
                   </div>
