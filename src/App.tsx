@@ -19,9 +19,15 @@ import {
 import PlayerManager from './components/PlayerManager';
 import NewGameForm from './components/NewGameForm';
 import ActiveGame from './components/ActiveGame';
-import StatsDashboard from './components/StatsDashboard';
 import HistoryList from './components/HistoryList';
 import GamePresetsManager from './components/GamePresetsManager';
+
+/*
+ * Statistik erst beim Öffnen laden: `recharts` wiegt rund 250 KB und wird nur
+ * auf diesem einen Reiter gebraucht. Vorher lag es im Startpaket, jeder Start
+ * zahlte dafür.
+ */
+const StatsDashboard = React.lazy(() => import('./components/StatsDashboard'));
 import { useVisualViewportInsets } from './hooks/useVisualViewportInsets';
 import {
   Gamepad2,
@@ -568,7 +574,15 @@ export default function App() {
 
         {activeTab === 'stats' && (
           <div className="max-w-6xl mx-auto w-full">
-            <StatsDashboard history={history} players={players} />
+            <React.Suspense
+              fallback={
+                <div className="py-16 text-center text-sm" style={{ color: 'var(--text-muted, #94a3b8)' }}>
+                  Statistik wird geladen …
+                </div>
+              }
+            >
+              <StatsDashboard history={history} players={players} />
+            </React.Suspense>
           </div>
         )}
 
