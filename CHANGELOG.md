@@ -4,6 +4,20 @@ Alle nennenswerten Änderungen an diesem Projekt. Format nach
 [Keep a Changelog](https://keepachangelog.com/de/1.1.0/), Versionen nach
 [SemVer](https://semver.org/lang/de/).
 
+## [2.0.1] — 12.12.2026
+
+### Behoben
+- Android-APK baut wieder. `twa/` ist jetzt ein vollständiges Gradle-Projekt;
+  der Workflow baut mit Gradle und signiert mit `apksigner`, statt `bubblewrap`
+  interaktiv nach Version und Signatur zu fragen.
+- Windows-Workflow ergänzt: Installer und Portable liegen wieder am Release.
+
+### Hinzugefügt
+- Selbst-Update in der App (`scoretab://update`): sucht auf GitHub nach einer
+  neueren Fassung, meldet sie und übergibt die APK dem Installer.
+- Signiert mit dem gemeinsamen Release-Schlüssel (84:DE…); Fingerprint steht in
+  `assetlinks.json`, damit die App ohne Adressleiste startet.
+
 ## [2.0.0] — 12.12.2026
 
 ### Geändert
