@@ -65,6 +65,12 @@ Alle nennenswerten Änderungen an diesem Projekt. Format nach
 
 ## [Unreleased]
 
+## [2.1.1] — 13.12.2026
+
+### Behoben
+- Das APK trug die Versionsbezeichnung 2.0.1 statt 2.1.0: die CI ersetzte den Versionsnamen
+  im Kommentar der Gradle-Datei statt in der Zuweisung. Behoben und mit Prüfung abgesichert.
+
 ### Geändert
 - Dokumentation auf den gemeinsamen Standard (STAND.md, CHANGELOG.md,
   CONTRIBUTING.md) und CI mit Dependabot ergänzt.
