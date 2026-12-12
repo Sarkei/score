@@ -1,10 +1,185 @@
-@import "tailwindcss";
+/* ==========================================================================
+   index.css — Basis, Kit-Brücke und die Bausteine, die nur ScoreTab braucht.
 
-@custom-variant dark (&:where(.dark, .dark *));
+   Reihenfolge der Importe ist Absicht:
+     1. farben.css  → Tokens, bevor Tailwind etwas daraus baut
+     2. tailwindcss → Preflight und Utilities
+     3. geruest.css → gemeinsames Gerüst, muss Tailwind schlagen
 
+   In den Komponenten steht keine einzige Hex-Farbe und kein `slate-*` mehr;
+   alles läuft über die Tokens aus farben.css.
+   ========================================================================== */
+
+@import './design/farben.css';
+@import 'tailwindcss';
+@import './design/geruest.css';
+
+/*
+ * Brücke zwischen Design-Kit und Tailwind.
+ *
+ * Die ersten Blöcke sind die Kit-Namen (bg-surface, text-ink, border-line …).
+ * Der zweite Block ist eine Übergangsschicht: einige Bauteile benutzen noch
+ * Tailwinds eigene Namen (slate/indigo/rose/emerald/amber). Sie zeigen jetzt
+ * auf die Tokens statt auf Tailwinds Palette — dadurch wirkt der Theme-Wechsel
+ * auch dort, und die vielen ungültigen Stufen (indigo-705, slate-805 …) fallen
+ * still weg, statt halb zu greifen.
+ */
 @theme {
-  --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
-  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+  --color-bg: var(--bg);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-placeholder: var(--placeholder);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-surface-3: var(--surface-3);
+  --color-line: var(--line);
+  --color-line-strong: var(--line-strong);
+
+  --color-accent: var(--accent);
+  --color-accent-hover: var(--accent-hover);
+  --color-accent-soft: var(--accent-soft);
+  --color-accent-ink: var(--accent-ink);
+  --color-on-accent: var(--on-accent);
+
+  --color-danger: var(--danger);
+  --color-danger-soft: var(--danger-soft);
+  --color-warn: var(--warn);
+  --color-warn-soft: var(--warn-soft);
+  --color-success: var(--success);
+  --color-success-soft: var(--success-soft);
+
+  --font-sans: var(--font-sans);
+  --font-mono: var(--font-zahlen);
+  --radius: var(--radius);
+
+  /* Übergangsschicht: Tailwind-Namen auf Kit-Tokens */
+  --color-slate-50: var(--surface);
+  --color-slate-100: var(--surface-2);
+  --color-slate-200: var(--line);
+  --color-slate-300: var(--line);
+  --color-slate-400: var(--muted);
+  --color-slate-500: var(--muted);
+  --color-slate-600: var(--line-strong);
+  --color-slate-700: var(--surface-3);
+  --color-slate-800: var(--surface-2);
+  --color-slate-900: var(--surface);
+  --color-slate-950: var(--bg);
+
+  --color-indigo-50: var(--accent-soft);
+  --color-indigo-100: var(--accent-soft);
+  --color-indigo-300: var(--accent);
+  --color-indigo-400: var(--accent-hover);
+  --color-indigo-500: var(--accent);
+  --color-indigo-600: var(--accent);
+  --color-indigo-700: var(--accent-ink);
+  --color-indigo-900: var(--accent-soft);
+  --color-indigo-950: var(--accent-soft);
+
+  --color-rose-50: var(--danger-soft);
+  --color-rose-400: var(--danger);
+  --color-rose-500: var(--danger);
+  --color-rose-600: var(--danger);
+
+  --color-emerald-400: var(--success);
+  --color-emerald-500: var(--success);
+  --color-emerald-600: var(--success);
+
+  --color-amber-200: var(--warn);
+  --color-amber-400: var(--warn);
+  --color-amber-500: var(--warn);
+  --color-amber-900: var(--warn);
+
+  --color-orange-200: var(--warn);
+  --color-orange-800: var(--warn);
+  --color-orange-950: var(--warn-soft);
+}
+
+/* ---------- Schrift ----------
+   Inter als eine Datei (variabel, 125 KB) statt fünf Schnitte: identisch in
+   allen Apps, lokal ausgeliefert, vorgeladen in index.html. */
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url('/fonts/InterVariable.woff2?v=1') format('woff2');
+}
+
+/* ---------- Basis ---------- */
+
+@layer base {
+  html,
+  body,
+  #root {
+    height: 100%;
+  }
+
+  body {
+    margin: 0;
+    overflow-x: hidden;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  * {
+    box-sizing: border-box;
+  }
+
+  *,
+  *::before,
+  *::after {
+    border-color: var(--line);
+  }
+
+  ::selection {
+    background: var(--accent-soft);
+    color: var(--ink);
+  }
+
+  /* Dünne Bildlaufleisten statt „ganz versteckt": in der Punkte-Matrix muss
+     man sehen, dass rechts noch Runden liegen. */
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: var(--line-strong) transparent;
+  }
+
+  input,
+  select,
+  textarea,
+  button {
+    font: inherit;
+    color: inherit;
+  }
+
+  /* Tailwind setzt `svg` auf display:block. Dadurch steht jedes Symbol über
+     seiner Überschrift statt daneben. */
+  svg {
+    display: inline-block;
+    vertical-align: middle;
+  }
+
+  /* Keine blauen iOS-Verläufe in Formularfeldern */
+  input[type='number'] {
+    -moz-appearance: textfield;
+  }
+
+  input[type='number']::-webkit-outer-spin-button,
+  input[type='number']::-webkit-inner-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
+  }
+
+  input[type='date']::-webkit-calendar-picker-indicator {
+    filter: invert(var(--schema-invert, 1));
+    opacity: 0.55;
+    cursor: pointer;
+  }
+}
+
+[data-theme='light'] {
+  --schema-invert: 0;
 }
 
 :root {
@@ -12,187 +187,581 @@
   --score-keypad-height: 0px;
 }
 
-/* Hide scrollbars globally across all elements while maintaining native scrolling */
-* {
-  scrollbar-width: none; /* Firefox */
-  -ms-overflow-style: none; /* IE and Edge */
+/* ---------- Gerüst-Ergänzungen (nur diese App) ---------- */
+
+.app {
+  display: flex;
+  flex-direction: column;
+  min-height: 100dvh;
 }
 
-*::-webkit-scrollbar {
-  display: none; /* Chrome, Safari, Opera */
+.app-main {
+  flex: 1 1 auto;
+  padding-bottom: 40px;
 }
 
-/* FAB: weiche Bewegung beim Anheben über Tastatur/Keypad */
-.mobile-fab-anchor {
-  transition: bottom 180ms ease-out;
+.app-hero__zeile {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
 }
 
-/* Score entry inputs – große Touch-Ziele, zentrierte Ziffern + ± */
-.score-cell-row {
-  @apply flex items-stretch gap-1 w-full min-w-0;
+/* Zahl am Navigationspunkt (laufende Runden) */
+.app-count {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 17px;
+  height: 17px;
+  padding-inline: 4px;
+  border-radius: var(--radius-pill);
+  background: var(--accent);
+  color: var(--on-accent);
+  font-family: var(--font-zahlen);
+  font-size: 10px;
+  font-weight: 700;
+  line-height: 1;
 }
 
-.score-cell-input {
-  @apply flex-1 min-w-0 px-1.5 sm:px-2 py-2.5 sm:py-3 text-center text-base sm:text-lg font-mono font-bold tabular-nums;
-  @apply bg-white dark:bg-slate-950 text-slate-900 dark:text-slate-50;
-  @apply border-2 border-slate-300 dark:border-slate-600 rounded-xl;
-  @apply focus:outline-none focus:ring-2 focus:ring-indigo-500/40 focus:border-indigo-500;
-  @apply transition-all min-h-[44px];
+.app-nav-item.is-active .app-count {
+  background: var(--accent-ink);
+  color: var(--on-accent);
 }
 
-.score-sign-toggle {
-  @apply shrink-0 min-h-[44px] min-w-[44px] px-1.5;
-  @apply rounded-xl border-2 border-slate-300 dark:border-slate-600;
-  @apply bg-slate-100 dark:bg-slate-900 text-slate-800 dark:text-slate-100;
-  @apply text-base sm:text-lg font-mono font-bold leading-none;
-  @apply active:bg-indigo-100 dark:active:bg-indigo-950/50;
-  @apply hover:border-indigo-400 dark:hover:border-indigo-500;
-  @apply focus:outline-none focus:ring-2 focus:ring-indigo-500/40;
-  @apply touch-manipulation select-none cursor-pointer;
+/* ---------- Kleine Bausteine, die mehrere Seiten brauchen ---------- */
+
+.zahl {
+  font-family: var(--font-zahlen);
+  font-variant-numeric: tabular-nums;
 }
 
-/* On-Screen Zahlenpad (Mobile) – inkl. Minus */
-.score-keypad {
-  @apply fixed inset-x-0 bottom-0 z-50;
-  @apply bg-slate-100/95 dark:bg-slate-950/95 backdrop-blur-md;
-  @apply border-t-2 border-slate-300 dark:border-slate-700;
-  @apply px-3 pt-2 pb-[max(0.75rem,env(safe-area-inset-bottom))] shadow-[0_-8px_30px_rgba(0,0,0,0.12)];
+.karte-kopf {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 14px;
 }
 
-.score-keypad-label {
-  @apply text-center text-[11px] font-mono font-bold uppercase tracking-wider;
-  @apply text-slate-500 dark:text-slate-400 mb-2 truncate;
+.karte-titel {
+  font-family: var(--font-serif);
+  font-size: 16px;
+  font-weight: 400;
+  color: var(--ink);
+  margin: 0;
 }
 
-.score-keypad-grid {
-  @apply grid grid-cols-3 gap-2 max-w-md mx-auto;
+.hinweis {
+  font-size: 12.5px;
+  line-height: 1.5;
+  color: var(--muted);
 }
 
-.score-keypad-key {
-  @apply min-h-[48px] rounded-xl text-xl font-mono font-bold;
-  @apply bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-50;
-  @apply border-2 border-slate-300 dark:border-slate-700;
-  @apply active:bg-indigo-100 dark:active:bg-indigo-950/40;
-  @apply touch-manipulation select-none cursor-pointer;
+.zeile {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
 }
 
-.score-keypad-key-sign {
-  @apply text-2xl text-indigo-700 dark:text-indigo-300 bg-indigo-50 dark:bg-indigo-950/40;
-  @apply border-indigo-300 dark:border-indigo-700;
+/* Dialog: ein Overlay, eine Fläche. Ersetzt die vielen fest verdrahteten
+   Modal-Markups. Schließt bei Klick auf den Hintergrund. */
+.dialog-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 70;
+  display: grid;
+  place-items: center;
+  padding: 16px;
+  background: color-mix(in srgb, #000 55%, transparent);
+  backdrop-filter: blur(3px);
+  animation: dialog-ein 140ms ease-out;
 }
 
-.score-keypad-done {
-  @apply mt-2 w-full max-w-md mx-auto block min-h-[44px] rounded-xl;
-  @apply bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-sm;
-  @apply touch-manipulation cursor-pointer;
+.dialog {
+  width: 100%;
+  max-width: 620px;
+  max-height: min(88dvh, 900px);
+  display: flex;
+  flex-direction: column;
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--line-strong);
+  background: var(--surface);
+  box-shadow: 0 24px 60px rgb(0 0 0 / 0.35);
+  overflow: hidden;
 }
 
-/* Platz für Keypad unter gesamtem Spiel-Content (nicht nur Matrix-Card) */
-.active-game-shell.has-score-keypad {
-  padding-bottom: calc(var(--score-keypad-height, 18rem) + 1.25rem);
+.dialog--breit {
+  max-width: 780px;
 }
 
-/* Punkte-Matrix – besserer Kontrast im Light Mode */
+.dialog__kopf {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 16px 18px;
+  border-bottom: 1px solid var(--line);
+  background: var(--surface-2);
+}
+
+.dialog__koerper {
+  padding: 18px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.dialog__fuss {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  padding: 12px 18px;
+  border-top: 1px solid var(--line);
+  background: var(--surface-2);
+}
+
+@keyframes dialog-ein {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dialog-overlay {
+    animation: none;
+  }
+}
+
+/* ---------- Held: eine Zahl führt, alles andere ordnet sich unter ---------- */
+
+.held {
+  display: grid;
+  gap: 16px 24px;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  padding-block: 20px;
+}
+
+.held__name {
+  margin: 10px 0 0;
+  font-family: var(--font-serif);
+  font-size: clamp(22px, 3.6vw, 30px);
+  font-weight: 400;
+  line-height: 1.1;
+  color: var(--ink);
+  overflow-wrap: anywhere;
+}
+
+.held__zahl {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 4px;
+  text-align: right;
+}
+
+.held__wert {
+  font-family: var(--font-zahlen);
+  font-variant-numeric: tabular-nums;
+  font-size: clamp(34px, 7vw, 52px);
+  font-weight: 700;
+  line-height: 0.95;
+  color: var(--accent);
+}
+
+.held__aktionen {
+  grid-column: 1 / -1;
+  justify-content: flex-end;
+}
+
+@media (max-width: 560px) {
+  .held {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .held__zahl {
+    align-items: flex-start;
+    text-align: left;
+  }
+
+  .held__aktionen {
+    justify-content: stretch;
+  }
+
+  .held__aktionen .btn {
+    flex: 1 1 auto;
+  }
+}
+
+/* ---------- Punkte-Matrix ---------- */
+
+
 .score-matrix-card {
-  @apply bg-white dark:bg-slate-950 border-2 border-slate-300 dark:border-slate-800 rounded-2xl overflow-hidden shadow-sm;
+  border-radius: var(--radius);
+  border: 1px solid var(--line-strong);
+  background: var(--surface);
+  overflow: hidden;
 }
 
-.score-matrix-card .score-matrix-header {
-  @apply px-4 py-3 border-b-2 border-slate-300 dark:border-slate-800 bg-slate-100 dark:bg-slate-900/50;
+.score-matrix-header {
+  padding: 12px 14px;
+  border-bottom: 1px solid var(--line);
+  background: var(--surface-2);
 }
 
 .score-matrix-scroll {
   overflow-x: auto;
   -webkit-overflow-scrolling: touch;
   overscroll-behavior-x: contain;
-  touch-action: pan-x pan-y;
+}
+
+.score-matrix-table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  font-size: 13px;
+}
+
+.score-matrix-table th.score-matrix-player-col,
+.score-matrix-table th.score-matrix-round-col {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  background: var(--surface-2);
+  color: var(--muted);
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  text-align: left;
+  padding: 9px 10px;
+  border-bottom: 1px solid var(--line-strong);
+  white-space: nowrap;
 }
 
 .score-matrix-table th.score-matrix-round-col,
 .score-matrix-table td.score-matrix-round-col {
-  @apply bg-slate-100 dark:bg-slate-900 border-r-2 border-slate-300 dark:border-slate-700;
+  position: sticky;
+  left: 0;
+  z-index: 1;
+  background: var(--surface-2);
+  border-right: 1px solid var(--line-strong);
+  width: 3.25rem;
+  text-align: center;
+  color: var(--muted);
+  font-family: var(--font-zahlen);
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.score-matrix-table th.score-matrix-round-col {
+  z-index: 3;
 }
 
 .score-matrix-table th.score-matrix-player-col,
 .score-matrix-table td.score-matrix-player-col {
-  @apply border-r border-slate-300 dark:border-slate-800;
+  border-right: 1px solid var(--line);
 }
 
-.score-matrix-table thead tr {
-  @apply border-b-2 border-slate-300 dark:border-slate-700 bg-slate-100 dark:bg-slate-900;
+.score-matrix-table tbody td {
+  padding: 6px 8px;
+  border-bottom: 1px solid var(--line);
+  vertical-align: middle;
+  color: var(--ink);
 }
 
-.score-matrix-table tbody tr {
-  @apply border-b border-slate-200 dark:border-slate-800;
+.score-matrix-table tbody tr:hover td {
+  background: color-mix(in srgb, var(--accent) 4%, transparent);
 }
 
-.score-matrix-table tbody tr:hover {
-  @apply bg-slate-50 dark:bg-slate-900/30;
+.score-matrix-table tbody tr:hover td.score-matrix-round-col {
+  background: var(--surface-3);
 }
 
-.score-matrix-table tfoot tr {
-  @apply border-t-2 border-slate-300 dark:border-slate-700 bg-slate-100 dark:bg-slate-900;
+.score-matrix-table tfoot td {
+  padding: 6px 8px;
+  border-top: 1px solid var(--line-strong);
+  background: var(--surface-2);
+  font-family: var(--font-zahlen);
+  font-weight: 700;
 }
 
-.score-matrix-table .score-matrix-new-row {
-  @apply bg-indigo-50 dark:bg-indigo-950/20 border-t-2 border-indigo-300 dark:border-indigo-800;
+.score-matrix-table .score-matrix-new-row td {
+  background: var(--accent-soft);
+  border-top: 1px solid var(--accent);
 }
 
 .score-matrix-table .score-matrix-new-row td.score-matrix-round-col {
-  @apply bg-indigo-100 dark:bg-indigo-950/30;
+  background: color-mix(in srgb, var(--accent) 22%, var(--surface-2));
+  color: var(--accent-ink);
+}
+
+.score-matrix-player-name {
+  display: block;
+  font-weight: 600;
+  font-size: 13px;
+  line-height: 1.25;
+  color: var(--ink);
+}
+
+.score-matrix-subtotal {
+  display: block;
+  font-family: var(--font-zahlen);
+  font-size: 10.5px;
+  color: var(--muted);
+  margin-top: 2px;
 }
 
 .score-matrix-th-drag {
-  @apply cursor-grab active:cursor-grabbing select-none;
+  cursor: grab;
+  user-select: none;
 }
 
-.score-matrix-th-drag.score-matrix-th-dragging {
-  @apply opacity-50 ring-2 ring-indigo-400;
+.score-matrix-th-dragging {
+  opacity: 0.5;
 }
 
-.score-matrix-th-drag.score-matrix-th-drop-target {
-  @apply bg-indigo-100 dark:bg-indigo-950/40 ring-2 ring-indigo-500;
+.score-matrix-th-drop-target {
+  background: var(--accent-soft) !important;
+  box-shadow: inset 0 0 0 2px var(--accent);
 }
 
-/* Kompakte Matrix auf schmalen Screens */
+/* Eingabefeld in einer Matrix-Zelle: großes Touch-Ziel, Ziffern zentriert */
+.score-cell-row {
+  display: flex;
+  align-items: stretch;
+  gap: 4px;
+  width: 100%;
+  max-width: 190px;
+  margin-inline: auto;
+  min-width: 0;
+}
+
+.score-cell-input {
+  flex: 1 1 auto;
+  min-width: 0;
+  min-height: 44px;
+  padding: 8px 4px;
+  text-align: center;
+  font-family: var(--font-zahlen);
+  font-size: 16px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  background: var(--surface-2);
+  color: var(--ink);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-sm);
+  outline: none;
+  transition: border-color 120ms ease, box-shadow 120ms ease;
+}
+
+.score-cell-input::placeholder {
+  color: var(--placeholder);
+  font-weight: 400;
+}
+
+.score-cell-input:focus {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-soft);
+  background: var(--surface);
+}
+
+.score-sign-toggle {
+  flex: none;
+  min-height: 44px;
+  min-width: 34px;
+  padding-inline: 4px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--line-strong);
+  background: var(--surface-3);
+  color: var(--ink);
+  font-family: var(--font-zahlen);
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 1;
+  cursor: pointer;
+  touch-action: manipulation;
+  user-select: none;
+}
+
+.score-sign-toggle:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.score-sign-toggle.is-negativ {
+  background: var(--accent-soft);
+  border-color: var(--accent);
+  color: var(--accent-ink);
+}
+
+/* ---------- Zahlenpad (mobil, inkl. Minus) ---------- */
+
+.score-keypad {
+  position: fixed;
+  inset-inline: 0;
+  bottom: 0;
+  z-index: 60;
+  padding: 8px 12px max(12px, env(safe-area-inset-bottom));
+  background: color-mix(in srgb, var(--surface) 94%, transparent);
+  backdrop-filter: blur(14px);
+  border-top: 1px solid var(--line-strong);
+  box-shadow: 0 -8px 28px rgb(0 0 0 / 0.18);
+}
+
+@supports not (backdrop-filter: blur(2px)) {
+  .score-keypad {
+    background: var(--surface);
+  }
+}
+
+.score-keypad-label {
+  margin: 0 0 8px;
+  text-align: center;
+  font-family: var(--font-zahlen);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.score-keypad-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  max-width: 26rem;
+  margin-inline: auto;
+}
+
+.score-keypad-key {
+  min-height: 48px;
+  border-radius: var(--radius);
+  border: 1px solid var(--line-strong);
+  background: var(--surface-2);
+  color: var(--ink);
+  font-family: var(--font-zahlen);
+  font-size: 20px;
+  font-weight: 700;
+  cursor: pointer;
+  touch-action: manipulation;
+  user-select: none;
+}
+
+.score-keypad-key:active {
+  background: var(--accent-soft);
+  border-color: var(--accent);
+}
+
+.score-keypad-key-sign {
+  background: var(--accent-soft);
+  border-color: color-mix(in srgb, var(--accent) 55%, transparent);
+  color: var(--accent-ink);
+}
+
+.score-keypad-done {
+  display: block;
+  width: 100%;
+  max-width: 26rem;
+  min-height: 44px;
+  margin: 8px auto 0;
+  border: 0;
+  border-radius: var(--radius);
+  background: var(--accent);
+  color: var(--on-accent);
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.score-keypad-done:active {
+  background: var(--accent-hover);
+}
+
+/* Platz fürs Zahlenpad unter dem gesamten Spielinhalt */
+.active-game-shell.has-score-keypad {
+  padding-bottom: calc(var(--score-keypad-height, 18rem) + 1.25rem);
+}
+
+/* ---------- Schwebender Menüknopf (mobil) ---------- */
+
+.mobile-fab-anchor {
+  transition: bottom 180ms ease-out;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mobile-fab-anchor {
+    transition: none;
+  }
+}
+
+/* Kennzahlen: auf dem Handy zwei Spalten statt vier gestapelter Zeilen. */
+@media (max-width: 559px) {
+  .stat-row {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (max-width: 767px) {
+  /* Sechs Bereiche sollen ohne halb abgeschnittene Wörter in die Leiste passen. */
+  .app-mobile-nav .app-nav-item {
+    padding: 8px 10px;
+    font-size: 12.5px;
+    gap: 5px;
+  }
+}
+
+/* ---------- Schmale Geräte: Matrix enger, trotzdem 40-px-Ziele ---------- */
+
 @media (max-width: 639px) {
-  .score-matrix-card .score-matrix-header {
-    @apply px-3 py-2.5;
+  .score-matrix-header {
+    padding: 10px 12px;
   }
 
   .score-matrix-table th.score-matrix-player-col,
   .score-matrix-table td.score-matrix-player-col {
-    min-width: 4.75rem;
-    max-width: 6.5rem;
-    padding-left: 0.25rem;
-    padding-right: 0.25rem;
+    min-width: 4.5rem;
+    max-width: 6rem;
+    padding-inline: 4px;
   }
 
   .score-matrix-table th.score-matrix-round-col,
   .score-matrix-table td.score-matrix-round-col {
-    width: 2.75rem;
-    min-width: 2.75rem;
-    padding-left: 0.25rem;
-    padding-right: 0.25rem;
+    width: 2.5rem;
+    min-width: 2.5rem;
+    padding-inline: 2px;
   }
 
   .score-cell-input {
-    @apply text-sm py-2 px-1 min-h-[40px] rounded-lg border;
+    font-size: 15px;
+    padding: 8px 2px;
+    min-height: 40px;
   }
 
-  .score-cell-row {
-    @apply gap-0.5;
+  .score-sign-toggle {
+    min-width: 28px;
+    font-size: 14px;
   }
 
   .score-matrix-player-name {
-    @apply text-xs leading-tight;
+    font-size: 12px;
   }
 
-  .score-matrix-subtotal {
-    @apply text-[10px] leading-none;
-  }
-
-  .score-matrix-table tbody tr:hover {
-    background-color: transparent;
+  .score-matrix-table tbody tr:hover td {
+    background: transparent;
   }
 }

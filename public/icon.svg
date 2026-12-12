@@ -1,13 +1,18 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
   <defs>
-    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0" stop-color="#6366f1"/><stop offset="1" stop-color="#3730a3"/>
+    <linearGradient id="grund" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#183431"/>
+      <stop offset="1" stop-color="#0b1416"/>
     </linearGradient>
   </defs>
-  <rect width="512" height="512" fill="url(#bg)"/>
-  <!-- Strichliste: vier Striche + Diagonale = 5 -->
-  <g stroke="#ffffff" stroke-width="34" stroke-linecap="round">
-    <path d="M150 150v212"/><path d="M222 150v212"/><path d="M294 150v212"/><path d="M366 150v212"/>
+  <rect width="512" height="512" rx="96" fill="url(#grund)"/>
+  <g stroke-linecap="round" fill="none">
+    <g stroke="#46b3a4" stroke-width="34">
+      <path d="M150 138V374"/>
+      <path d="M222 138V374"/>
+      <path d="M294 138V374"/>
+      <path d="M366 138V374"/>
+    </g>
+    <path d="M116 355.3L391.5 156" stroke="#c3eae4" stroke-width="34"/>
   </g>
-  <path d="M118 350L382 168" stroke="#fbbf24" stroke-width="34" stroke-linecap="round"/>
 </svg>

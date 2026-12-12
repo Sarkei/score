@@ -4,6 +4,38 @@ Alle nennenswerten Änderungen an diesem Projekt. Format nach
 [Keep a Changelog](https://keepachangelog.com/de/1.1.0/), Versionen nach
 [SemVer](https://semver.org/lang/de/).
 
+## [2.1.0] — 12.12.2026
+
+### Geändert
+- **Oberfläche komplett auf das gemeinsame Gerüst umgestellt.** Kopfzeile mit Marke,
+  Navigation als Pillen (auf dem Handy als Leiste), Seitenköpfe, Karten, Kennzahlen und
+  Tabellen kommen aus `design/geruest.css` — dieselbe Sprache wie MitFahr, Darts, Meal,
+  Education, Kita und Fitness. Die 1.438 festen `slate-`/`indigo-`-Werte im JSX sind weg.
+- **Neue Palette „Anzeigetafel" (Petrol)** in `design/farben.css`, hell und dunkel aus einer
+  Quelle. Damit fällt der AI-Studio-Look weg, und die vielen ungültigen Klassen
+  (`indigo-705`, `slate-805`, `text-slate-505`, `bg-orange-55` …) sind ersatzlos entfallen.
+- **Echte Adressen statt Reiterzustand:** `/`, `/spiel`, `/spiele`, `/vorlagen`, `/spieler`,
+  `/bestenliste`, `/historie`. Zurück-Knopf und Lesezeichen funktionieren; der Server
+  liefert für unbekannte Pfade weiter `index.html`.
+- Ein Held pro Seite: auf der Spielseite führt die Punktzahl des Führenden, auf der
+  Bestenliste die beste Quote. Zahlen sind Monospace mit `tabular-nums`.
+- Kennzahlen aus den Daten gerechnet (Spieler, Vorlagen, gespielte Runden, laufend).
+- Dialoge (Spielerprofil, Rundenübersicht, Spielarten) nutzen ein gemeinsames
+  Overlay-Panel statt fünf eigener Modal-Markups.
+
+### Hinzugefügt
+- **Ein Symbolsatz aus einer Quelle:** `scripts/icons-bauen.py` erzeugt Favicon, PWA-Symbole,
+  Badge, Desktop-Symbol, Launcher, Adaptive Icon (inkl. monochrom), Splash und
+  Benachrichtigungssymbol aus derselben Zeichnung — eine Strichliste in Petrol.
+- **Inter lokal als eine Datei** (125 KB, variabel, vorgeladen) statt Systemschrift.
+- `scripts/shot-config.json` für reproduzierbare README- und Portfolio-Bilder.
+
+### Behoben
+- Tailwind setzt `svg` auf `display: block`; dadurch standen Symbole über ihren
+  Überschriften statt daneben.
+- Zwei nebeneinanderliegende Statusfarben im Hellmodus hatten zu wenig Kontrast
+  (eigene helle Werte für Warnung/Fehler/Erfolg).
+
 ## [2.0.1] — 12.12.2026
 
 ### Behoben

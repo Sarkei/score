@@ -1,11 +1,11 @@
 {
   "basis": "https://score.nas-timgreen.com",
   "aus": "docs/bilder",
+  "themeSchluessel": "scoretab_theme",
   "faelle": [
     {
       "name": "neues-spiel-desktop-hell",
       "pfad": "/",
-      "mobil": false,
       "schema": "light"
     },
     {
@@ -15,31 +15,26 @@
       "schema": "dark"
     },
     {
-      "name": "bestenliste-desktop-dunkel",
-      "pfad": "/",
-      "mobil": false,
-      "schema": "dark",
-      "klicks": [
-        "Bestenliste"
-      ]
+      "name": "spieler-desktop-hell",
+      "pfad": "/spieler",
+      "schema": "light"
     },
     {
-      "name": "spieler-desktop-hell",
-      "pfad": "/",
-      "mobil": false,
-      "schema": "light",
-      "klicks": [
-        "Spieler"
-      ]
+      "name": "vorlagen-desktop-dunkel",
+      "pfad": "/vorlagen",
+      "schema": "dark"
+    },
+    {
+      "name": "bestenliste-desktop-dunkel",
+      "pfad": "/bestenliste",
+      "schema": "dark",
+      "wartezeit": 1800
     },
     {
       "name": "historie-desktop-hell",
-      "pfad": "/",
-      "mobil": false,
-      "schema": "light",
-      "klicks": [
-        "Historie"
-      ]
+      "pfad": "/historie",
+      "schema": "light"
     }
-  ]
+  ],
+  "_hinweis": "Die Portfolio-Kacheln (portfolio/public/shots/score-*.webp) entstehen aus denselben Ansichten mit 1440x900 bzw. 390x844 und werden danach als WebP gespeichert."
 }

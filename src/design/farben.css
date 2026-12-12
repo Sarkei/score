@@ -1,0 +1,119 @@
+/* ==========================================================================
+   farben.css — Palette dieser App, im Format des Design-Kits.
+
+   App:        ScoreTab
+   Charakter:  Anzeigetafel · Petrol, Ziffern, kantig, dicht
+   Dichte:     dicht (Radius 8px)
+
+   Abgeleitet aus dem Zweck: eine Zähl-App. Die Fläche ist ruhig und leicht
+   kühl (Turnhalle, Anzeige), der eine Akzent sitzt auf allem, was zählt —
+   laufende Runde, Summen, Sieger. Ziffern stehen in einer Monospace-Schrift,
+   damit Spalten nicht springen.
+
+   Das Kit-Verzeichnis (kit/paletten.json + build.py) liegt auf diesem NAS
+   nicht, deshalb ist die Datei von Hand im selben Format geschrieben.
+   ========================================================================== */
+
+:root {
+  /* --- Akzent (Marke der App) ------------------------------------------ */
+  --accent: #46b3a4;
+  --accent-hover: #5cc7b8;
+  --accent-soft: rgb(70 179 164 / 0.15);
+  --accent-ink: #c3eae4;
+  --on-accent: #04100e;
+
+  /* --- Status (in jeder App gleich, damit Warnungen nicht verwirren) --- */
+  --danger: #f08a7a;
+  --danger-soft: rgb(240 138 122 / 0.14);
+  --warn: #e8b25f;
+  --warn-soft: rgb(232 178 95 / 0.14);
+  --success: #63c79a;
+  --success-soft: rgb(99 199 154 / 0.14);
+
+  /* --- Form: Radius aus der Palette, Dichte aus dem Charakter ---------- */
+  --radius-sm: 4px;
+  --radius: 8px;
+  --radius-lg: 12px;
+  --radius-pill: 999px;
+
+  --karte-padding: 16px;
+  --sektion-abstand: 24px;
+  --hero-abstand: 28px;
+  --ziel-hoehe: 40px;
+  --titel-groesse: clamp(25px, 4vw, 30px);
+  --stat-groesse: 24px;
+  --raster-abstand: 12px;
+
+  /* --- Schrift --------------------------------------------------------- */
+  --font-sans: 'Inter', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-serif: 'Iowan Old Style', 'Palatino Linotype', Palatino, Georgia, 'Times New Roman', serif;
+  --font-zahlen: ui-monospace, 'SF Mono', 'JetBrains Mono', Menlo, monospace;
+
+  color-scheme: dark;
+}
+
+/* --- DUNKEL: Standard ------------------------------------------------ */
+[data-theme='dark'],
+.dark,
+:root:not([data-theme='light']) {
+  --bg: #0c1214;
+  --surface: #141d1f;
+  --surface-2: #1b2629;
+  --surface-3: #233033;
+
+  --ink: #ededed;
+  --muted: #a8a8a8;
+  --placeholder: #a3a3a3;
+
+  --line: #2c2c2c;
+  --line-strong: #3a3a3a;
+
+  color-scheme: dark;
+}
+
+/* --- HELL ------------------------------------------------------------ */
+[data-theme='light'],
+.light:not(.dark) {
+  --bg: #f1f4f4;
+  --surface: #ffffff;
+  --surface-2: #e6ebeb;
+  --surface-3: #dbe2e2;
+
+  --ink: #14191a;
+  --muted: #566263;
+  --placeholder: #6b7778;
+
+  --line: #dfe6e6;
+  --line-strong: #c8d2d2;
+
+  --accent: #1f6f66;
+  --accent-hover: #17564f;
+  --accent-soft: #e4f1ef;
+  --accent-ink: #0e332e;
+  --on-accent: #ffffff;
+
+  /* Statusfarben im hellen Modus: eigene, dunklere Werte. Ohne diesen Block
+     erbt Hell die dunklen Statusfarben — #f08a7a auf Weiß ergibt 2,44:1. */
+  --danger: #b4453a;
+  --danger-soft: rgb(180 69 58 / 0.10);
+  --warn: #8a5410;
+  --warn-soft: rgb(138 84 16 / 0.10);
+  --success: #2f7d5a;
+  --success-soft: rgb(47 125 90 / 0.10);
+
+  color-scheme: light;
+}
+
+/* --- Aliasse für vorhandene Komponenten ------------------------------ */
+:root {
+  --background: var(--bg);
+  --card-bg: var(--surface);
+  --card: var(--surface);
+  --panel: var(--surface);
+  --foreground: var(--ink);
+  --text: var(--ink);
+  --text-muted: var(--muted);
+  --border: var(--line);
+  --brand: var(--accent);
+  --primary: var(--accent);
+}

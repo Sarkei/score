@@ -1,17 +1,6 @@
 import React, { useState, useEffect, useRef, useCallback, useMemo } from 'react';
 import { GameSession, RoundScore } from '../types';
-import {
-  Trash2,
-  Award,
-  ArrowLeft,
-  Check,
-  RotateCcw,
-  Sparkles,
-  HelpCircle,
-  Flag,
-  GripVertical,
-  Plus,
-} from 'lucide-react';
+import { Award, Check, Flag, GripVertical, HelpCircle, Plus, RotateCcw, Trash2 } from 'lucide-react';
 import { getMaxRoundsForPlayerCount, getSessionPlayerCount } from '../lib/presetRules';
 import { formatScoreDisplay } from '../lib/scoreFormat';
 import {
@@ -63,23 +52,21 @@ export default function ActiveGame({
 
   const isTeamMode = session.settings.gameMode === 'teams';
 
-  const activeIds = isTeamMode
-    ? session.teams.map(t => t.id)
-    : session.players.map(p => p.id);
+  const activeIds = isTeamMode ? session.teams.map((t) => t.id) : session.players.map((p) => p.id);
 
   const getName = (id: string) => {
     if (isTeamMode) {
-      return session.teams.find(t => t.id === id)?.name || 'Unbekanntes Team';
+      return session.teams.find((t) => t.id === id)?.name || 'Unbekanntes Team';
     }
-    return session.players.find(p => p.id === id)?.name || 'Unbekannter Spieler';
+    return session.players.find((p) => p.id === id)?.name || 'Unbekannter Spieler';
   };
 
   const getTeamMemberNames = useCallback(
     (teamId: string) => {
-      const team = session.teams.find(t => t.id === teamId);
+      const team = session.teams.find((t) => t.id === teamId);
       if (!team) return '';
       return team.playerIds
-        .map(pid => session.players.find(p => p.id === pid)?.name)
+        .map((pid) => session.players.find((p) => p.id === pid)?.name)
         .filter((n): n is string => Boolean(n))
         .join(', ');
     },
@@ -89,7 +76,7 @@ export default function ActiveGame({
   const renameTeam = (teamId: string, name: string) => {
     onUpdateSession({
       ...session,
-      teams: session.teams.map(t => (t.id === teamId ? { ...t, name } : t)),
+      teams: session.teams.map((t) => (t.id === teamId ? { ...t, name } : t)),
     });
   };
 
@@ -138,7 +125,7 @@ export default function ActiveGame({
 
   const liveScores = useMemo(
     () =>
-      activeIds.map(id => ({
+      activeIds.map((id) => ({
         id,
         name: getName(id),
         score:
@@ -151,7 +138,7 @@ export default function ActiveGame({
   );
 
   const getLiveParticipantScore = useCallback(
-    (id: string) => liveScores.find(p => p.id === id)?.score ?? 0,
+    (id: string) => liveScores.find((p) => p.id === id)?.score ?? 0,
     [liveScores],
   );
 
@@ -178,7 +165,7 @@ export default function ActiveGame({
     let winners: string[] = [];
 
     if (winCondition === 'first_to_target') {
-      const reachedTarget = activeIds.filter(id => getLiveParticipantScore(id) >= targetScore);
+      const reachedTarget = activeIds.filter((id) => getLiveParticipantScore(id) >= targetScore);
       if (reachedTarget.length > 0) {
         const sorted = [...reachedTarget].sort(
           (a, b) => getLiveParticipantScore(b) - getLiveParticipantScore(a),
@@ -186,7 +173,7 @@ export default function ActiveGame({
         winners = [sorted[0]];
       }
     } else if (winCondition === 'exceeds_target_ends') {
-      const exceeded = activeIds.some(id => getLiveParticipantScore(id) >= targetScore);
+      const exceeded = activeIds.some((id) => getLiveParticipantScore(id) >= targetScore);
       if (exceeded) {
         winners = [ranked[0].id];
       }
@@ -266,7 +253,7 @@ export default function ActiveGame({
   const scoresToRoundPoints = useCallback(
     (scores: Record<string, string>): Record<string, number> => {
       const roundPoints: Record<string, number> = {};
-      activeIds.forEach(id => {
+      activeIds.forEach((id) => {
         roundPoints[id] = parseScoreValue(scores[id] ?? '');
       });
       return roundPoints;
@@ -299,20 +286,17 @@ export default function ActiveGame({
 
   const handleNewScoreChange = (id: string, raw: string) => {
     const value = sanitizeScoreInput(raw);
-    setNewScores(prev => ({ ...prev, [id]: value }));
+    setNewScores((prev) => ({ ...prev, [id]: value }));
   };
 
   const handleToggleNewScoreSign = (id: string) => {
-    setNewScores(prev => {
+    setNewScores((prev) => {
       const current = prev[id] ?? '';
       return { ...prev, [id]: toggleScoreSign(current) };
     });
   };
 
-  const handleNewRoundKeyDown = (
-    e: React.KeyboardEvent<HTMLInputElement>,
-    colIndex: number,
-  ) => {
+  const handleNewRoundKeyDown = (e: React.KeyboardEvent<HTMLInputElement>, colIndex: number) => {
     const id = activeIds[colIndex];
     if (e.key === '-' || e.code === 'Minus' || e.code === 'NumpadSubtract') {
       e.preventDefault();
@@ -368,18 +352,16 @@ export default function ActiveGame({
   const persistRoundCell = (rIndex: number, id: string, value: string) => {
     const key = cellKey(rIndex, id);
     if (value === '-') {
-      setCellDrafts(prev => ({ ...prev, [key]: value }));
+      setCellDrafts((prev) => ({ ...prev, [key]: value }));
       return;
     }
 
     const parsed = parseScoreValue(value);
     const updatedRounds = session.rounds.map((round, idx) =>
-      idx === rIndex
-        ? { ...round, scores: { ...round.scores, [id]: parsed } }
-        : round,
+      idx === rIndex ? { ...round, scores: { ...round.scores, [id]: parsed } } : round,
     );
     onUpdateSession({ ...session, rounds: updatedRounds });
-    setCellDrafts(prev => {
+    setCellDrafts((prev) => {
       const next = { ...prev };
       delete next[key];
       return next;
@@ -388,7 +370,7 @@ export default function ActiveGame({
 
   const handleExistingScoreChange = (rIndex: number, id: string, raw: string) => {
     const value = sanitizeScoreInput(raw);
-    setCellDrafts(prev => ({ ...prev, [cellKey(rIndex, id)]: value }));
+    setCellDrafts((prev) => ({ ...prev, [cellKey(rIndex, id)]: value }));
   };
 
   const handleExistingScoreBlur = (rIndex: number, id: string, raw: string) => {
@@ -411,9 +393,9 @@ export default function ActiveGame({
       if (!scoreFocus) return;
       const value = sanitizeScoreInput(raw);
       if (scoreFocus.kind === 'new') {
-        setNewScores(prev => ({ ...prev, [scoreFocus.id]: value }));
+        setNewScores((prev) => ({ ...prev, [scoreFocus.id]: value }));
       } else {
-        setCellDrafts(prev => ({
+        setCellDrafts((prev) => ({
           ...prev,
           [cellKey(scoreFocus.rIndex, scoreFocus.id)]: value,
         }));
@@ -488,12 +470,12 @@ export default function ActiveGame({
   };
 
   const handleDeleteRound = (index: number) => {
-    if (!confirm('Möchtest du diese Runde wirklich endgültig löschen?')) return;
+    if (!confirm('Diese Runde wirklich löschen?')) return;
     const updatedRounds = session.rounds
       .filter((_, idx) => idx !== index)
       .map((round, idx) => ({ ...round, roundNumber: idx + 1 }));
     onUpdateSession({ ...session, rounds: updatedRounds });
-    setCellDrafts(prev => {
+    setCellDrafts((prev) => {
       const next: Record<string, string> = {};
       Object.entries(prev).forEach(([k, v]: [string, string]) => {
         const [rStr] = k.split(':');
@@ -511,8 +493,7 @@ export default function ActiveGame({
   };
 
   const handleFinalizeGame = (overrideWinners?: string[]) => {
-    const finalWinners =
-      overrideWinners || (winnerDetected ? detectedWinnersList : [ranked[0]?.id]);
+    const finalWinners = overrideWinners || (winnerDetected ? detectedWinnersList : [ranked[0]?.id]);
     onUpdateSession({
       ...session,
       status: 'completed',
@@ -529,9 +510,7 @@ export default function ActiveGame({
   };
 
   const Subtotal = ({ value }: { value: number }) => (
-    <span className="score-matrix-subtotal text-xs font-mono text-slate-500 dark:text-slate-400 tabular-nums">
-      Σ {formatScoreDisplay(value)}
-    </span>
+    <span className="score-matrix-subtotal">Σ {formatScoreDisplay(value)}</span>
   );
 
   const scrollCellIntoView = (el: HTMLElement | null) => {
@@ -542,64 +521,53 @@ export default function ActiveGame({
   };
 
   const RankingTable = ({ title }: { title: string }) => (
-    <div className="bg-white dark:bg-slate-950 border border-slate-200/80 dark:border-slate-800/80 rounded-2xl overflow-hidden shadow-sm">
-      <div className="px-3 sm:px-4 py-2.5 sm:py-3 border-b border-slate-100 dark:border-slate-800 bg-slate-50/80 dark:bg-slate-900/50">
-        <h3 className="text-xs font-mono font-bold text-slate-500 dark:text-slate-400 uppercase tracking-widest">
-          {title}
-        </h3>
+    <section className="app-card" style={{ marginTop: 'var(--sektion-abstand)' }}>
+      <div className="karte-kopf">
+        <h2 className="karte-titel">{title}</h2>
+        <span className="app-label">{isTeamMode ? 'Mannschaften' : 'Spieler'}</span>
       </div>
-      <div className="overflow-x-auto">
-        <table className="w-full text-sm">
+      <div style={{ overflowX: 'auto' }}>
+        <table className="app-table">
           <thead>
-            <tr className="text-[10px] font-mono uppercase text-slate-400 border-b border-slate-100 dark:border-slate-800">
-              <th className="px-3 sm:px-4 py-2 text-left w-14 sm:w-16">Platz</th>
-              <th className="px-3 sm:px-4 py-2 text-left">{isTeamMode ? 'Team' : 'Spieler'}</th>
-              <th className="px-3 sm:px-4 py-2 text-right w-20 sm:w-24">Punkte</th>
+            <tr>
+              <th style={{ width: 70 }}>Platz</th>
+              <th>{isTeamMode ? 'Team' : 'Spieler'}</th>
+              <th style={{ width: 90, textAlign: 'right' }}>Punkte</th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-slate-100 dark:divide-slate-800/80">
+          <tbody>
             {ranked.map((p, idx) => {
               const isLeader = p.id === leadId && session.status === 'active';
-              const isWinner =
-                session.status === 'completed' && session.winnerIds.includes(p.id);
+              const isWinner = session.status === 'completed' && session.winnerIds.includes(p.id);
               const members = isTeamMode ? getTeamMemberNames(p.id) : '';
               return (
                 <tr
                   key={p.id}
-                  className={
+                  style={
                     isWinner || isLeader
-                      ? 'bg-amber-50/50 dark:bg-amber-950/15'
-                      : 'hover:bg-slate-50/50 dark:hover:bg-slate-900/30'
+                      ? { background: 'var(--accent-soft)' }
+                      : undefined
                   }
                 >
-                  <td className="px-3 sm:px-4 py-2.5 sm:py-3 font-mono font-bold text-slate-500 dark:text-slate-400">
-                    <span className="flex items-center gap-1.5">
-                      {rankMedal(idx) && (
-                        <span className="text-base leading-none">{rankMedal(idx)}</span>
-                      )}
+                  <td>
+                    <span className="zahl" style={{ display: 'inline-flex', gap: 6, alignItems: 'center' }}>
+                      {rankMedal(idx) && <span>{rankMedal(idx)}</span>}
                       {idx + 1}
                     </span>
                   </td>
-                  <td className="px-3 sm:px-4 py-2.5 sm:py-3 font-semibold text-slate-900 dark:text-slate-100 max-w-[160px] sm:max-w-none">
-                    <div className="flex flex-col gap-0.5 min-w-0">
-                      <span className="flex items-center gap-2 truncate">
-                        <span className="truncate">{p.name}</span>
-                        {isLeader && session.status === 'active' && (
-                          <Award className="w-3.5 h-3.5 text-amber-500 shrink-0" />
-                        )}
-                        {isWinner && (
-                          <Award className="w-3.5 h-3.5 text-amber-500 shrink-0" />
-                        )}
-                      </span>
-                      {members && (
-                        <span className="text-[11px] font-normal text-slate-500 dark:text-slate-400 truncate">
-                          {members}
-                        </span>
+                  <td>
+                    <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
+                      <span style={{ fontWeight: 600 }}>{p.name}</span>
+                      {(isLeader || isWinner) && (
+                        <Award size={14} style={{ color: 'var(--accent)', flex: 'none' }} />
                       )}
-                    </div>
+                    </span>
+                    {members && <span className="hinweis" style={{ display: 'block', fontSize: 11 }}>{members}</span>}
                   </td>
-                  <td className="px-3 sm:px-4 py-2.5 sm:py-3 text-right font-mono font-bold text-base sm:text-lg text-slate-900 dark:text-slate-50 tabular-nums">
-                    {formatScoreDisplay(p.score)}
+                  <td style={{ textAlign: 'right' }}>
+                    <span className="zahl" style={{ fontSize: 17, fontWeight: 700 }}>
+                      {formatScoreDisplay(p.score)}
+                    </span>
                   </td>
                 </tr>
               );
@@ -607,33 +575,32 @@ export default function ActiveGame({
           </tbody>
         </table>
       </div>
-    </div>
+    </section>
   );
 
+  /* ---------- Abgeschlossen ---------- */
+
   if (session.status === 'completed') {
+    const sieger = session.winnerIds.map((id) => getName(id)).join(' & ');
     return (
-      <div className="space-y-6">
-        <div className="bg-gradient-to-r from-emerald-500/10 via-teal-500/5 to-indigo-500/10 border border-emerald-300 dark:border-emerald-800/80 rounded-2xl p-6 relative overflow-hidden flex flex-col md:flex-row items-center justify-between gap-6">
-          <div className="absolute top-0 right-0 p-3 opacity-10">
-            <Sparkles className="w-32 h-32 text-indigo-500" />
-          </div>
-          <div className="space-y-2 text-center md:text-left z-10">
-            <div className="flex items-center justify-center md:justify-start gap-1.5 text-emerald-600 dark:text-emerald-400">
-              <Award className="w-6 h-6 text-amber-500" />
-              <span className="text-xs font-mono font-bold uppercase tracking-wider">
-                Spielerunde abgeschlossen
-              </span>
-            </div>
-            <h2 className="text-2xl font-sans font-extrabold text-slate-900 dark:text-slate-50 tracking-tight">
-              Sieger: {session.winnerIds.map(id => getName(id)).join(' & ')}!
-            </h2>
-            <p className="text-sm text-slate-500 dark:text-slate-400 max-w-xl">
-              Runde beendet. Archivieren oder mit derselben Besetzung neu starten.
+      <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--sektion-abstand)' }}>
+        <section className="app-card held">
+          <div>
+            <span className="app-eyebrow">Runde abgeschlossen</span>
+            <h2 className="held__name">{sieger || 'Kein Sieger ermittelt'}</h2>
+            <p className="hinweis" style={{ marginTop: 6 }}>
+              {roundsPlayed} {roundsPlayed === 1 ? 'Runde' : 'Runden'} gespielt. Archivieren oder mit
+              derselben Besetzung neu starten.
             </p>
           </div>
-          <div className="flex flex-col sm:flex-row gap-3 z-10 shrink-0 w-full sm:w-auto">
+          <div className="held__zahl">
+            <span className="held__wert">{formatScoreDisplay(ranked[0]?.score ?? 0)}</span>
+            <span className="app-label">Endstand</span>
+          </div>
+          <div className="zeile held__aktionen">
             <button
-              id="restart-game-btn"
+              type="button"
+              className="btn btn-outline"
               onClick={() => {
                 onUpdateSession({
                   id: 'session_' + Date.now(),
@@ -647,220 +614,235 @@ export default function ActiveGame({
                   winnerIds: [],
                 });
               }}
-              className="flex items-center justify-center gap-1.5 px-5 py-3 bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold rounded-xl text-xs tracking-tight shadow-md transition-all cursor-pointer"
             >
-              <RotateCcw className="w-4 h-4 shrink-0" />
-              Neu starten
+              <RotateCcw size={15} /> Neu starten
             </button>
-            <button
-              id="finalize-and-archive-btn"
-              onClick={() => onCompleteGame(session)}
-              className="flex items-center justify-center gap-1.5 px-5 py-3 bg-indigo-600 hover:bg-indigo-500 text-white font-bold rounded-xl text-xs tracking-tight shadow-md transition-all cursor-pointer"
-            >
-              <Check className="w-4 h-4 shrink-0" />
-              Abschließen &amp; beenden
+            <button type="button" className="btn" onClick={() => onCompleteGame(session)}>
+              <Check size={15} /> Abschließen
             </button>
           </div>
-        </div>
+        </section>
         <RankingTable title="Endstand" />
       </div>
     );
   }
 
+  const fuehrend = ranked[0];
+
+  /* ---------- Laufendes Spiel ---------- */
+
   return (
     <div
-      className={`active-game-shell space-y-4 sm:space-y-5 md:space-y-6 ${
-        scoreFocus && useOnscreenKeypad ? 'has-score-keypad' : ''
-      }`}
+      className={`active-game-shell${scoreFocus && useOnscreenKeypad ? ' has-score-keypad' : ''}`}
+      style={{ display: 'flex', flexDirection: 'column', gap: 'var(--sektion-abstand)' }}
     >
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-        <div className="flex items-center gap-3 min-w-0">
-          <button
-            id="back-to-setup-btn"
-            onClick={onCancelGame}
-            className="p-2.5 text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-100 hover:bg-slate-100 dark:hover:bg-slate-900 rounded-xl transition-colors border border-slate-200/60 dark:border-slate-800 shrink-0"
-            title="Zurück (Spielstand bleibt unter Aktive Spiele gespeichert)"
-          >
-            <ArrowLeft className="w-4 h-4" />
-          </button>
-          <div className="min-w-0">
-            <div className="flex flex-wrap items-center gap-2">
-              <span className="px-2 py-0.5 text-[10px] font-mono uppercase font-semibold text-emerald-700 bg-emerald-50 dark:bg-emerald-950/30 rounded-full border border-emerald-500/20">
-                Aktiv
+      {/* Held: wer führt, mit wie vielen Punkten — alles andere ordnet sich unter */}
+      <section className="app-card held">
+        <div>
+          <span className="app-eyebrow">Führt gerade</span>
+          <h2 className="held__name">{fuehrend ? fuehrend.name : 'Noch keine Punkte'}</h2>
+          <div className="zeile" style={{ marginTop: 8 }}>
+            <span className="app-badge app-badge--ok">Aktiv</span>
+            {session.settings.targetScore != null && (
+              <span className="app-badge">Ziel {session.settings.targetScore}</span>
+            )}
+            {maxRounds != null && (
+              <span className="app-badge">
+                Runde {roundsPlayed} / {maxRounds}
               </span>
-              {session.settings.targetScore && (
-                <span className="text-[11px] font-mono text-slate-400">
-                  Ziel: {session.settings.targetScore}
-                </span>
-              )}
-              {maxRounds != null && (
-                <span className="text-[11px] font-mono text-indigo-600 dark:text-indigo-400 bg-indigo-50 dark:bg-indigo-950/30 px-2 py-0.5 rounded-full">
-                  Runde {roundsPlayed}/{maxRounds}
-                </span>
-              )}
-            </div>
-            <h2 className="text-lg sm:text-xl font-sans font-semibold text-slate-950 dark:text-slate-50 tracking-tight truncate">
-              {session.gameName}
-            </h2>
+            )}
+            {maxRounds == null && <span className="app-badge">{roundsPlayed} Runden</span>}
           </div>
         </div>
-        <button
-          id="finish-game-btn"
-          onClick={() => handleFinalizeGame()}
-          className="flex items-center justify-center gap-1.5 px-4 py-2.5 bg-indigo-600 hover:bg-indigo-500 text-white rounded-xl text-xs font-semibold shadow-sm transition-colors cursor-pointer shrink-0 w-full sm:w-auto"
-        >
-          <Check className="w-4 h-4" />
-          Spiel beenden
-        </button>
-      </div>
+
+        <div className="held__zahl">
+          <span className="held__wert">{formatScoreDisplay(fuehrend?.score ?? 0)}</span>
+          <span className="app-label">Punkte</span>
+        </div>
+
+        <div className="zeile held__aktionen">
+          <button type="button" className="btn btn-ghost" onClick={onCancelGame}>
+            Zurück
+          </button>
+          <button type="button" className="btn" onClick={() => handleFinalizeGame()}>
+            <Check size={15} /> Spiel beenden
+          </button>
+        </div>
+      </section>
 
       {roundLimitReached && (
-        <div className="p-4 bg-indigo-500/10 border border-indigo-300/60 dark:border-indigo-700/40 rounded-2xl flex flex-col sm:flex-row items-center justify-between gap-3">
-          <div className="flex items-center gap-2.5 text-indigo-800 dark:text-indigo-200">
-            <Flag className="w-5 h-5 shrink-0" />
-            <div className="text-xs sm:text-sm">
-              <p className="font-bold">Rundenlimit erreicht ({maxRounds} Runden bei {sessionPlayerCount} Spielern)</p>
-              <p className="text-indigo-700/80 dark:text-indigo-300/80 mt-0.5">
-                Es können keine weiteren Runden eingetragen werden. Beende das Spiel, um den Endstand zu speichern.
-              </p>
+        <section className="app-card" style={{ borderColor: 'var(--accent)' }}>
+          <div className="zeile" style={{ justifyContent: 'space-between', alignItems: 'flex-start' }}>
+            <div className="zeile" style={{ alignItems: 'flex-start', gap: 10 }}>
+              <Flag size={18} style={{ color: 'var(--accent)', flex: 'none', marginTop: 2 }} />
+              <div>
+                <p style={{ margin: 0, fontWeight: 600 }}>
+                  Rundenlimit erreicht — {maxRounds} Runden bei {sessionPlayerCount} Spielern
+                </p>
+                <p className="hinweis" style={{ margin: '4px 0 0' }}>
+                  Weitere Runden sind nicht vorgesehen. Beende das Spiel, um den Endstand zu speichern.
+                </p>
+              </div>
             </div>
-          </div>
-          <button
-            type="button"
-            onClick={() => handleFinalizeGame()}
-            className="px-4 py-2 bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold rounded-xl shrink-0 cursor-pointer"
-          >
-            Spiel beenden
-          </button>
-        </div>
-      )}
-
-      {winnerDetected && (
-        <div className="bg-gradient-to-r from-amber-500/10 via-yellow-500/5 to-amber-500/10 border border-amber-300/60 dark:border-amber-700/40 rounded-2xl p-4 sm:p-5 flex flex-col sm:flex-row items-center justify-between gap-4">
-          <div className="space-y-1 text-center sm:text-left">
-            <div className="flex items-center justify-center sm:justify-start gap-1.5 text-amber-600 dark:text-amber-400">
-              <Award className="w-5 h-5" />
-              <span className="text-xs font-mono font-bold uppercase">Ziel erreicht!</span>
-            </div>
-            <h3 className="text-base font-bold text-slate-900 dark:text-slate-100">
-              Sieg für {detectedWinnersList.map(id => getName(id)).join(' & ')}!
-            </h3>
-          </div>
-          <div className="flex gap-2 shrink-0">
-            <button
-              onClick={() => setWinnerDetected(false)}
-              className="px-3 py-1.5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-lg text-xs font-medium cursor-pointer"
-            >
-              Weiterspielen
-            </button>
-            <button
-              onClick={() => handleFinalizeGame(detectedWinnersList)}
-              className="px-4 py-1.5 bg-amber-600 hover:bg-amber-500 text-white font-semibold rounded-lg text-xs cursor-pointer"
-            >
+            <button type="button" className="btn" onClick={() => handleFinalizeGame()}>
               Beenden
             </button>
           </div>
-        </div>
+        </section>
+      )}
+
+      {winnerDetected && (
+        <section
+          className="app-card"
+          style={{ borderColor: 'var(--warn)', background: 'var(--warn-soft)' }}
+        >
+          <div className="zeile" style={{ justifyContent: 'space-between', alignItems: 'flex-start' }}>
+            <div className="zeile" style={{ alignItems: 'flex-start', gap: 10 }}>
+              <Award size={18} style={{ color: 'var(--warn)', flex: 'none', marginTop: 2 }} />
+              <div>
+                <span className="app-label" style={{ color: 'var(--warn)' }}>
+                  Ziel erreicht
+                </span>
+                <p style={{ margin: '4px 0 0', fontWeight: 600 }}>
+                  Sieg für {detectedWinnersList.map((id) => getName(id)).join(' & ')}
+                </p>
+              </div>
+            </div>
+            <div className="zeile">
+              <button type="button" className="btn btn-ghost" onClick={() => setWinnerDetected(false)}>
+                Weiterspielen
+              </button>
+              <button type="button" className="btn" onClick={() => handleFinalizeGame(detectedWinnersList)}>
+                Beenden
+              </button>
+            </div>
+          </div>
+        </section>
       )}
 
       <div className="score-matrix-card">
-        <div className="score-matrix-header flex items-center justify-between gap-2">
-          <h3 className="text-sm font-mono font-bold text-slate-700 dark:text-slate-300 uppercase tracking-widest">
-            Punkte eintragen
-          </h3>
-          <span className="text-xs font-mono text-slate-600 dark:text-slate-400 hidden sm:inline">
-            Live-Summen · ± / − für Minus · Tab = nächstes Feld · Spalten per Drag &amp; Drop
-          </span>
+        <div className="score-matrix-header">
+          <div className="zeile" style={{ justifyContent: 'space-between' }}>
+            <h2 className="karte-titel">Punkte eintragen</h2>
+            <span className="hinweis" style={{ fontSize: 11.5 }}>
+              ± setzt Minus · Tab nächstes Feld · Spalten ziehen zum Sortieren
+            </span>
+          </div>
         </div>
 
         <div className="score-matrix-scroll">
-          <table className="score-matrix-table w-full border-collapse">
+          <table className="score-matrix-table">
             <thead>
               <tr>
-                <th className="score-matrix-round-col sticky left-0 z-20 px-1.5 sm:px-2 py-2 sm:py-3 text-[10px] sm:text-xs font-mono uppercase text-slate-600 dark:text-slate-400 w-11 sm:w-20 text-center">
+                <th className="score-matrix-round-col" scope="col">
                   R.
                 </th>
                 {activeIds.map((id, colIdx) => {
                   const members = isTeamMode ? getTeamMemberNames(id) : '';
                   return (
-                  <th
-                    key={id}
-                    draggable={!useOnscreenKeypad}
-                    onDragStart={() => handleColumnDragStart(colIdx)}
-                    onDragOver={e => handleColumnDragOver(e, colIdx)}
-                    onDrop={() => handleColumnDrop(colIdx)}
-                    onDragEnd={handleColumnDragEnd}
-                    className={`score-matrix-player-col px-1 sm:px-3 py-2 sm:py-3 text-center sm:min-w-[140px] ${
-                      !useOnscreenKeypad ? 'score-matrix-th-drag' : ''
-                    } ${
-                      dragColIndex === colIdx ? 'score-matrix-th-dragging' : ''
-                    } ${dropColIndex === colIdx && dragColIndex !== colIdx ? 'score-matrix-th-drop-target' : ''}`}
-                    title={useOnscreenKeypad ? undefined : 'Spalte per Drag & Drop verschieben'}
-                  >
-                    <div className="flex flex-col items-center gap-0.5 sm:gap-1 min-w-0">
-                      <div className="flex items-center justify-center gap-0.5 sm:gap-1 w-full min-w-0">
-                        <GripVertical className="hidden sm:block w-4 h-4 text-slate-400 shrink-0" />
-                        {isTeamMode ? (
-                          <input
-                            type="text"
-                            value={getName(id)}
-                            onChange={e => renameTeam(id, e.target.value)}
-                            onBlur={e => {
-                              const trimmed = e.target.value.trim();
-                              if (!trimmed) renameTeam(id, `Team ${colIdx + 1}`);
-                              else if (trimmed !== e.target.value) renameTeam(id, trimmed);
+                    <th
+                      key={id}
+                      scope="col"
+                      draggable={!useOnscreenKeypad}
+                      onDragStart={() => handleColumnDragStart(colIdx)}
+                      onDragOver={(e) => handleColumnDragOver(e, colIdx)}
+                      onDrop={() => handleColumnDrop(colIdx)}
+                      onDragEnd={handleColumnDragEnd}
+                      className={`score-matrix-player-col${!useOnscreenKeypad ? ' score-matrix-th-drag' : ''}${
+                        dragColIndex === colIdx ? ' score-matrix-th-dragging' : ''
+                      }${
+                        dropColIndex === colIdx && dragColIndex !== colIdx
+                          ? ' score-matrix-th-drop-target'
+                          : ''
+                      }`}
+                      title={useOnscreenKeypad ? undefined : 'Spalte ziehen zum Verschieben'}
+                    >
+                      <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 2 }}>
+                        <div style={{ display: 'flex', alignItems: 'center', gap: 4, minWidth: 0 }}>
+                          {!useOnscreenKeypad && (
+                            <GripVertical size={14} style={{ color: 'var(--muted)', flex: 'none' }} />
+                          )}
+                          {isTeamMode ? (
+                            <input
+                              type="text"
+                              value={getName(id)}
+                              onChange={(e) => renameTeam(id, e.target.value)}
+                              onBlur={(e) => {
+                                const trimmed = e.target.value.trim();
+                                if (!trimmed) renameTeam(id, `Team ${colIdx + 1}`);
+                                else if (trimmed !== e.target.value) renameTeam(id, trimmed);
+                              }}
+                              onClick={(e) => e.stopPropagation()}
+                              onMouseDown={(e) => e.stopPropagation()}
+                              draggable={false}
+                              className="score-matrix-player-name"
+                              style={{
+                                background: 'transparent',
+                                border: '1px solid transparent',
+                                borderRadius: 'var(--radius-sm)',
+                                width: '100%',
+                                minWidth: 0,
+                                textAlign: 'center',
+                                padding: '2px 4px',
+                                textTransform: 'none',
+                                letterSpacing: 0,
+                              }}
+                              aria-label="Teamname bearbeiten"
+                            />
+                          ) : (
+                            <span className="score-matrix-player-name">{getName(id)}</span>
+                          )}
+                        </div>
+                        {members && (
+                          <span
+                            style={{
+                              fontSize: 10.5,
+                              color: 'var(--muted)',
+                              textTransform: 'none',
+                              letterSpacing: 0,
+                              fontWeight: 400,
+                              maxWidth: 150,
+                              overflow: 'hidden',
+                              textOverflow: 'ellipsis',
+                              whiteSpace: 'nowrap',
                             }}
-                            onClick={e => e.stopPropagation()}
-                            onMouseDown={e => e.stopPropagation()}
-                            draggable={false}
-                            className="score-matrix-player-name w-full min-w-0 text-center text-sm sm:text-base font-bold text-slate-900 dark:text-slate-100 bg-transparent border border-transparent hover:border-slate-300 dark:hover:border-slate-600 focus:border-indigo-500 rounded-lg px-0.5 sm:px-1 py-0.5 focus:outline-none focus:ring-1 focus:ring-indigo-500/40"
-                            aria-label="Teamname bearbeiten"
-                          />
-                        ) : (
-                          <span className="score-matrix-player-name text-sm sm:text-lg font-bold text-slate-900 dark:text-slate-100 truncate max-w-full">
-                            {getName(id)}
+                          >
+                            {members}
                           </span>
                         )}
                       </div>
-                      {members && (
-                        <span className="hidden sm:block text-[10px] sm:text-[11px] font-normal leading-snug text-slate-500 dark:text-slate-400 px-0.5 truncate max-w-full">
-                          {members}
-                        </span>
-                      )}
-                    </div>
-                  </th>
+                    </th>
                   );
                 })}
               </tr>
             </thead>
+
             <tbody>
               {session.rounds.map((round, rIndex) => (
                 <tr key={round.roundNumber}>
-                  <td className="score-matrix-round-col sticky left-0 z-10 px-1 sm:px-2 py-1.5 sm:py-2 text-center">
-                    <div className="flex flex-col items-center gap-0.5 sm:gap-1">
-                      <span className="text-xs sm:text-sm font-mono font-bold text-slate-700 dark:text-slate-300">
+                  <td className="score-matrix-round-col">
+                    <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 2 }}>
+                      <span className="zahl" style={{ fontSize: 12, fontWeight: 700 }}>
                         {round.roundNumber}
                       </span>
                       <button
                         type="button"
                         tabIndex={-1}
                         onClick={() => handleDeleteRound(rIndex)}
-                        className="p-1 hover:bg-rose-100 dark:hover:bg-rose-950/40 text-slate-500 hover:text-rose-600 rounded"
                         title="Runde löschen"
+                        aria-label={`Runde ${round.roundNumber} löschen`}
+                        className="app-iconbtn"
+                        style={{ width: 22, height: 22, border: 0, background: 'transparent' }}
                       >
-                        <Trash2 className="w-3 h-3" />
+                        <Trash2 size={12} />
                       </button>
                     </div>
                   </td>
                   {activeIds.map((id, colIdx) => {
-                    const cellDisplay = getCommittedCellDisplay(
-                      rIndex,
-                      id,
-                      round.scores[id] ?? 0,
-                    );
+                    const cellDisplay = getCommittedCellDisplay(rIndex, id, round.scores[id] ?? 0);
                     return (
-                      <td key={id} className="score-matrix-player-col px-0.5 sm:px-2 py-1.5 sm:py-2 text-center">
-                        <div className="flex flex-col items-center gap-0.5 sm:gap-1">
+                      <td key={id} className="score-matrix-player-col">
+                        <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 2 }}>
                           <div className="score-cell-row">
                             <input
                               type="text"
@@ -870,27 +852,29 @@ export default function ActiveGame({
                               autoComplete="off"
                               id={`round-score-${rIndex}-${id}`}
                               value={cellDisplay}
-                              onChange={e => handleExistingScoreChange(rIndex, id, e.target.value)}
-                              onFocus={e => {
+                              onChange={(e) => handleExistingScoreChange(rIndex, id, e.target.value)}
+                              onFocus={(e) => {
                                 setScoreFocus({ kind: 'round', rIndex, id });
                                 scrollCellIntoView(e.currentTarget);
                               }}
-                              onBlur={e => {
+                              onBlur={(e) => {
                                 handleExistingScoreBlur(rIndex, id, e.target.value);
                                 if (!useOnscreenKeypad) setScoreFocus(null);
                               }}
-                              onKeyDown={e => handleRoundKeyDown(e, rIndex, colIdx)}
+                              onKeyDown={(e) => handleRoundKeyDown(e, rIndex, colIdx)}
                               className="score-cell-input"
-                              aria-label={`Punkte Runde ${rIndex + 1} ${getName(id)}`}
+                              aria-label={`Punkte Runde ${rIndex + 1} für ${getName(id)}`}
                             />
                             {!useOnscreenKeypad && (
                               <button
                                 type="button"
                                 tabIndex={-1}
-                                className="score-sign-toggle"
-                                title="Vorzeichen wechseln (±)"
+                                className={`score-sign-toggle${
+                                  cellDisplay.startsWith('-') ? ' is-negativ' : ''
+                                }`}
+                                title="Vorzeichen wechseln"
                                 aria-label={`Vorzeichen wechseln für ${getName(id)}`}
-                                onMouseDown={e => e.preventDefault()}
+                                onMouseDown={(e) => e.preventDefault()}
                                 onClick={() => handleToggleExistingScoreSign(rIndex, id, cellDisplay)}
                               >
                                 ±
@@ -907,21 +891,20 @@ export default function ActiveGame({
 
               {!roundLimitReached && (
                 <tr className="score-matrix-new-row">
-                  <td className="score-matrix-round-col sticky left-0 z-10 px-1 sm:px-2 py-2 sm:py-3 text-center">
-                    <div className="flex flex-col items-center gap-1 sm:gap-2">
-                      <span className="text-xs sm:text-sm font-mono font-bold text-indigo-700 dark:text-indigo-300">
+                  <td className="score-matrix-round-col">
+                    <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 4 }}>
+                      <span className="zahl" style={{ fontSize: 12, fontWeight: 700 }}>
                         {session.rounds.length + 1}
                       </span>
                       <button
                         type="button"
                         onClick={handleSaveNewRound}
                         disabled={!isRoundScoresComplete(activeIds, newScores)}
-                        className="px-1.5 sm:px-2 py-1 rounded-lg text-[8px] sm:text-[9px] font-mono font-bold uppercase bg-indigo-600 text-white disabled:opacity-40 disabled:cursor-not-allowed hover:bg-indigo-500 transition-colors flex items-center gap-0.5 sm:gap-1"
-                        title="Runde speichern (Enter/Tab im letzten Feld)"
+                        className="btn"
+                        style={{ minHeight: 26, padding: '3px 8px', fontSize: 10.5, gap: 3 }}
+                        title="Runde speichern (Enter im letzten Feld)"
                       >
-                        <Plus className="w-3 h-3" />
-                        <span className="sm:hidden">OK</span>
-                        <span className="hidden sm:inline">Speichern</span>
+                        <Plus size={11} /> OK
                       </button>
                     </div>
                   </td>
@@ -929,11 +912,11 @@ export default function ActiveGame({
                     const draftVal = parseScoreValue(newScores[id] ?? '');
                     const liveTotal = getParticipantScore(id) + draftVal;
                     return (
-                      <td key={id} className="score-matrix-player-col px-0.5 sm:px-2 py-2 sm:py-3">
-                        <div className="flex flex-col items-center gap-0.5 sm:gap-1">
+                      <td key={id} className="score-matrix-player-col">
+                        <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 2 }}>
                           <div className="score-cell-row">
                             <input
-                              ref={el => {
+                              ref={(el) => {
                                 newRoundInputRefs.current[colIdx] = el;
                               }}
                               type="text"
@@ -944,27 +927,30 @@ export default function ActiveGame({
                               id={`score-input-${id}`}
                               placeholder="0"
                               value={newScores[id] ?? ''}
-                              onChange={e => handleNewScoreChange(id, e.target.value)}
-                              onFocus={e => {
+                              onChange={(e) => handleNewScoreChange(id, e.target.value)}
+                              onFocus={(e) => {
                                 setScoreFocus({ kind: 'new', id });
                                 scrollCellIntoView(e.currentTarget);
                               }}
-                              onKeyDown={e => handleNewRoundKeyDown(e, colIdx)}
-                              onBlur={e => {
+                              onKeyDown={(e) => handleNewRoundKeyDown(e, colIdx)}
+                              onBlur={(e) => {
                                 handleNewRoundBlur(colIdx, e.target.value);
                                 if (!useOnscreenKeypad) setScoreFocus(null);
                               }}
-                              className="score-cell-input ring-2 ring-indigo-400/30 border-indigo-400 dark:border-indigo-600"
-                              aria-label={`Punkte neue Runde ${getName(id)}`}
+                              className="score-cell-input"
+                              style={{ borderColor: 'var(--accent)' }}
+                              aria-label={`Punkte neue Runde für ${getName(id)}`}
                             />
                             {!useOnscreenKeypad && (
                               <button
                                 type="button"
                                 tabIndex={-1}
-                                className="score-sign-toggle"
-                                title="Vorzeichen wechseln (±)"
+                                className={`score-sign-toggle${
+                                  (newScores[id] ?? '').startsWith('-') ? ' is-negativ' : ''
+                                }`}
+                                title="Vorzeichen wechseln"
                                 aria-label={`Vorzeichen wechseln für ${getName(id)}`}
-                                onMouseDown={e => e.preventDefault()}
+                                onMouseDown={(e) => e.preventDefault()}
                                 onClick={() => handleToggleNewScoreSign(id)}
                               >
                                 ±
@@ -979,14 +965,15 @@ export default function ActiveGame({
                 </tr>
               )}
             </tbody>
+
             <tfoot>
               <tr>
-                <td className="score-matrix-round-col sticky left-0 z-10 px-1 sm:px-2 py-2 sm:py-3 text-center text-xs sm:text-sm font-mono font-bold uppercase text-slate-700 dark:text-slate-300">
+                <td className="score-matrix-round-col" style={{ fontSize: 12 }}>
                   Σ
                 </td>
-                {activeIds.map(id => (
-                  <td key={id} className="score-matrix-player-col px-1 sm:px-2 py-2 sm:py-3 text-center">
-                    <span className="text-sm sm:text-lg font-mono font-bold tabular-nums text-indigo-700 dark:text-indigo-300">
+                {activeIds.map((id) => (
+                  <td key={id} className="score-matrix-player-col" style={{ textAlign: 'center' }}>
+                    <span className="zahl" style={{ fontSize: 16, color: 'var(--accent)' }}>
                       {formatScoreDisplay(getLiveParticipantScore(id))}
                     </span>
                   </td>
@@ -997,21 +984,21 @@ export default function ActiveGame({
         </div>
 
         {session.rounds.length === 0 && (
-          <p className="text-center text-sm text-slate-600 dark:text-slate-400 py-4 px-4 border-t-2 border-slate-200 dark:border-slate-800">
-            Trage die Punkte für Runde 1 ein – Summen aktualisieren sich live. Wenn alle Felder einer Zeile
-            voll sind: Tab, Enter oder Feld verlassen speichert die Runde und zeigt die nächste Zeile.
+          <p className="hinweis" style={{ margin: 0, padding: '12px 14px', borderTop: '1px solid var(--line)' }}>
+            Punkte für Runde 1 eintragen — die Summen rechnen live mit. Ist eine Zeile voll, speichert
+            Tab oder Enter die Runde und die nächste Zeile erscheint.
           </p>
         )}
       </div>
 
       <RankingTable title="Aktuelle Rangliste" />
 
-      <p className="flex items-center gap-1.5 text-sm font-mono text-slate-600 dark:text-slate-400 px-1">
-        <HelpCircle className="w-3.5 h-3.5 shrink-0" />
+      <p className="hinweis zeile" style={{ gap: 6 }}>
+        <HelpCircle size={14} style={{ flex: 'none' }} />
         {useOnscreenKeypad
-          ? 'Negative Punkte: − auf dem Zahlenpad · Live-Zwischensummen · Neue Runde nach vollständiger Zeile.'
-          : 'Negative Punkte: ± oder −-Taste · Live-Zwischensummen · Neue Runde nach vollständiger Zeile (Tab/Enter).'}
-        {isTeamMode && ' Teamnamen antippen zum Umbenennen.'}
+          ? 'Minus über − im Zahlenpad. Zwischensummen rechnen live mit.'
+          : 'Minus über ± oder die Minustaste. Zwischensummen rechnen live mit.'}
+        {isTeamMode && ' Teamnamen im Kopf antippen zum Umbenennen.'}
       </p>
 
       <ScoreKeypad

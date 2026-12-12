@@ -1,6 +1,6 @@
 import React from 'react';
+import { Hash, Plus, Trash2, Users } from 'lucide-react';
 import { PlayerRoundLimit } from '../types';
-import { Plus, Trash2, Users, Hash } from 'lucide-react';
 
 interface PresetLimitsFieldsProps {
   minPlayers: number | null;
@@ -16,6 +16,7 @@ interface PresetLimitsFieldsProps {
   compact?: boolean;
 }
 
+/** Spieleranzahl und Rundenlimits — gilt in Vorlagen und beim Anlegen neuer Regeln. */
 export default function PresetLimitsFields({
   minPlayers,
   maxPlayers,
@@ -29,13 +30,6 @@ export default function PresetLimitsFields({
   onRoundLimitsChange,
   compact = false,
 }: PresetLimitsFieldsProps) {
-  const inputCls = compact
-    ? 'w-full px-2.5 py-1.5 text-xs bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded focus:outline-none focus:ring-1 focus:ring-indigo-500 text-slate-900 dark:text-slate-100'
-    : 'w-full px-3 py-2 bg-slate-50/50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-lg text-sm text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-1 focus:ring-indigo-500';
-
-  const labelCls =
-    'text-[10px] font-mono font-medium text-slate-500 dark:text-slate-400 uppercase tracking-wider block';
-
   const addRoundLimit = () => {
     const used = new Set(roundLimits.map((r) => r.playerCount));
     let nextCount = 2;
@@ -47,9 +41,7 @@ export default function PresetLimitsFields({
   const updateRoundLimit = (index: number, field: 'playerCount' | 'maxRounds', raw: string) => {
     const parsed = parseInt(raw, 10);
     if (Number.isNaN(parsed) || parsed < 1) return;
-    const next = roundLimits.map((r, i) =>
-      i === index ? { ...r, [field]: parsed } : r
-    );
+    const next = roundLimits.map((r, i) => (i === index ? { ...r, [field]: parsed } : r));
     onRoundLimitsChange(next);
   };
 
@@ -58,58 +50,81 @@ export default function PresetLimitsFields({
   };
 
   return (
-    <div className={`space-y-4 ${compact ? '' : 'col-span-1 md:col-span-2 pt-2 border-t border-slate-100 dark:border-slate-800'}`}>
-      <div className="flex items-center gap-2 text-xs font-semibold text-slate-700 dark:text-slate-300">
-        <Users className="w-4 h-4 text-indigo-500 shrink-0" />
-        Spieleranzahl &amp; Rundenlimits
-      </div>
+    <div
+      style={{
+        display: 'flex',
+        flexDirection: 'column',
+        gap: 12,
+        paddingTop: compact ? 0 : 14,
+        borderTop: compact ? 'none' : '1px solid var(--line)',
+      }}
+    >
+      <span className="app-label">
+        <Users size={12} style={{ verticalAlign: '-2px', marginRight: 4 }} />
+        Spieleranzahl und Rundenlimits
+      </span>
 
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-        <div className="space-y-1">
-          <label className={labelCls}>Mindest-Spieler (leer = 2 beim Start)</label>
+      <div
+        style={{
+          display: 'grid',
+          gap: 10,
+          gridTemplateColumns: 'repeat(auto-fit, minmax(150px, 1fr))',
+        }}
+      >
+        <div className="app-field">
+          <label className="app-label" htmlFor="preset-min-players">
+            mindestens
+          </label>
           <input
+            id="preset-min-players"
             type="number"
             min={1}
             max={20}
+            className="app-input"
             value={minPlayers ?? ''}
             onChange={(e) =>
               onMinPlayersChange(e.target.value === '' ? null : parseInt(e.target.value, 10))
             }
-            placeholder="z. B. 3"
-            className={inputCls}
+            placeholder="2"
           />
         </div>
-        <div className="space-y-1">
-          <label className={labelCls}>Maximal-Spieler (leer = unbegrenzt)</label>
+        <div className="app-field">
+          <label className="app-label" htmlFor="preset-max-players">
+            höchstens
+          </label>
           <input
+            id="preset-max-players"
             type="number"
             min={1}
             max={20}
+            className="app-input"
             value={maxPlayers ?? ''}
             onChange={(e) =>
               onMaxPlayersChange(e.target.value === '' ? null : parseInt(e.target.value, 10))
             }
-            placeholder="z. B. 6"
-            className={inputCls}
+            placeholder="unbegrenzt"
           />
         </div>
-        <div className="space-y-1">
-          <label className={labelCls}>Generelles Rundenende (optional)</label>
+        <div className="app-field">
+          <label className="app-label" htmlFor="preset-general-limit">
+            Runden insgesamt
+          </label>
           <input
+            id="preset-general-limit"
             type="number"
             min={1}
             max={999}
+            className="app-input"
             value={generalRoundLimit ?? ''}
             onChange={(e) =>
               onGeneralRoundLimitChange(e.target.value === '' ? null : parseInt(e.target.value, 10))
             }
-            placeholder="z. B. 10"
-            className={inputCls}
+            placeholder="ohne Limit"
           />
         </div>
       </div>
 
-      <label className="flex items-center gap-2 text-xs text-slate-700 dark:text-slate-300 cursor-pointer">
+      <label className="zeile" style={{ fontSize: 12.5, cursor: 'pointer', gap: 8 }}>
         <input
           type="checkbox"
           checked={roundLimitsEnabled}
@@ -119,21 +134,28 @@ export default function PresetLimitsFields({
               onRoundLimitsChange([{ playerCount: 3, maxRounds: 20 }]);
             }
           }}
-          className="rounded border-slate-300 text-indigo-600 focus:ring-indigo-500"
+          style={{ accentColor: 'var(--accent)', width: 16, height: 16 }}
         />
-        <Hash className="w-3.5 h-3.5 text-slate-400" />
-        Rundenbegrenzung je nach Spieleranzahl (z. B. Wizard)
+        <Hash size={13} style={{ color: 'var(--muted)' }} />
+        Rundenlimit je Spieleranzahl (wie bei Wizard)
       </label>
 
       {roundLimitsEnabled && (
-        <div className="space-y-2 pl-1">
-          <p className="text-[10px] text-slate-400 font-sans">
-            Pro Zeile: Bei exakt dieser Spieleranzahl gilt das Rundenlimit im laufenden Spiel.
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+          <p className="hinweis" style={{ margin: 0, fontSize: 11.5 }}>
+            Pro Zeile: bei genau dieser Spieleranzahl endet die Runde nach so vielen Runden.
           </p>
           {roundLimits.map((rule, idx) => (
             <div
               key={idx}
-              className="flex flex-wrap items-center gap-2 p-2.5 bg-slate-50/80 dark:bg-slate-950/60 border border-slate-200/80 dark:border-slate-800 rounded-lg"
+              className="zeile"
+              style={{
+                padding: '8px 10px',
+                border: '1px solid var(--line)',
+                borderRadius: 'var(--radius)',
+                background: 'var(--surface-2)',
+                gap: 8,
+              }}
             >
               <input
                 type="number"
@@ -141,37 +163,41 @@ export default function PresetLimitsFields({
                 max={20}
                 value={rule.playerCount}
                 onChange={(e) => updateRoundLimit(idx, 'playerCount', e.target.value)}
-                className="w-16 px-2 py-1.5 text-xs font-mono text-center border border-slate-200 dark:border-slate-700 rounded-lg bg-white dark:bg-slate-900"
+                className="app-input zahl"
+                style={{ width: 68, textAlign: 'center', padding: '6px 8px' }}
                 aria-label="Spieleranzahl"
               />
-              <span className="text-xs text-slate-500 shrink-0">Spieler →</span>
+              <span className="hinweis">Spieler →</span>
               <input
                 type="number"
                 min={1}
                 max={999}
                 value={rule.maxRounds}
                 onChange={(e) => updateRoundLimit(idx, 'maxRounds', e.target.value)}
-                className="w-16 px-2 py-1.5 text-xs font-mono text-center border border-slate-200 dark:border-slate-700 rounded-lg bg-white dark:bg-slate-900"
+                className="app-input zahl"
+                style={{ width: 68, textAlign: 'center', padding: '6px 8px' }}
                 aria-label="Maximale Runden"
               />
-              <span className="text-xs text-slate-500 shrink-0">Runden</span>
+              <span className="hinweis">Runden</span>
               <button
                 type="button"
                 onClick={() => removeRoundLimit(idx)}
-                className="ml-auto p-1.5 text-slate-400 hover:text-rose-500 rounded-lg"
+                className="app-iconbtn"
+                style={{ width: 28, height: 28, marginLeft: 'auto' }}
                 title="Regel entfernen"
+                aria-label="Regel entfernen"
               >
-                <Trash2 className="w-3.5 h-3.5" />
+                <Trash2 size={13} />
               </button>
             </div>
           ))}
           <button
             type="button"
+            className="btn btn-ghost"
+            style={{ alignSelf: 'flex-start', minHeight: 30, padding: '5px 11px', fontSize: 11.5 }}
             onClick={addRoundLimit}
-            className="flex items-center gap-1.5 text-xs font-semibold text-indigo-600 dark:text-indigo-400 hover:underline cursor-pointer"
           >
-            <Plus className="w-3.5 h-3.5" />
-            Weitere Spieleranzahl hinzufügen
+            <Plus size={13} /> Spieleranzahl hinzufügen
           </button>
         </div>
       )}
