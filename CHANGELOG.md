@@ -4,6 +4,21 @@ Alle nennenswerten Änderungen an diesem Projekt. Format nach
 [Keep a Changelog](https://keepachangelog.com/de/1.1.0/), Versionen nach
 [SemVer](https://semver.org/lang/de/).
 
+## [2.1.2] — 13.12.2026
+
+### Geändert
+- Untere Leiste am Handy als schwebende Pille wie in Fitness, Meal und Eishockey
+  (12 px Randabstand, deckende Fläche, 1-px-Kante, weicher Schatten, aktive Zelle als
+  Fläche); die Fußzeile endet darüber statt darunter.
+
+## [2.1.1] — 13.12.2026
+
+### Behoben
+- Die APK meldete 2.0.1, weil die CI den Versionsnamen im Kommentar der Gradle-Datei
+  ersetzte statt in der Zuweisung. Jetzt zeilenverankert, mit Prüfung.
+- „Eigene Regeln" sprang nach der Auswahl auf die erste Vorlage zurück: ein Effekt beim
+  ersten Laden und einer über den Namensabgleich setzten die Auswahl zurück.
+
 ## [2.1.0] — 12.12.2026
 
 ### Geändert
