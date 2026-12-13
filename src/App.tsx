@@ -282,17 +282,18 @@ export default function App() {
   );
 
   const punkte: Punkt[] = [
-    { id: 'setup', label: 'Neues Spiel', icon: <Plus size={15} /> },
+    { id: 'setup', label: 'Neues Spiel', kurz: 'Spiel', icon: <Plus size={15} /> },
     {
       id: 'active-games',
       label: 'Laufende Runden',
+      kurz: 'Runden',
       icon: <Gamepad2 size={15} />,
       badge: activeSessionsList.length || undefined,
     },
     { id: 'presets', label: 'Vorlagen', icon: <Play size={15} /> },
     { id: 'players', label: 'Spieler', icon: <Users size={15} /> },
-    { id: 'stats', label: 'Bestenliste', icon: <Trophy size={15} /> },
-    { id: 'history', label: 'Historie', icon: <History size={15} /> },
+    { id: 'stats', label: 'Bestenliste', kurz: 'Besten', icon: <Trophy size={15} /> },
+    { id: 'history', label: 'Historie', kurz: 'Verlauf', icon: <History size={15} /> },
   ];
 
   const fuss = version

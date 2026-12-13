@@ -230,6 +230,16 @@
   color: var(--on-accent);
 }
 
+/* Zahl an der unteren Leiste sitzt am Symbol, nicht daneben */
+.app-tabbar__icon .app-count {
+  position: absolute;
+  top: -5px;
+  right: 0;
+  min-width: 15px;
+  height: 15px;
+  font-size: 9px;
+}
+
 /* ---------- Kleine Bausteine, die mehrere Seiten brauchen ---------- */
 
 .zahl {

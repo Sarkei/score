@@ -17,6 +17,8 @@ import { useEffect, useState, type ReactNode } from 'react';
 export type Punkt = {
   id: string;
   label: string;
+  /** Kurzform für die untere Leiste am Handy (sonst `label`) */
+  kurz?: string;
   icon?: ReactNode;
   /** Kleine Zahl am Punkt, z. B. laufende Runden */
   badge?: number;
@@ -86,6 +88,11 @@ export function AppShell({
   children,
 }: AppShellProps) {
   const { theme, wechseln } = useTheme();
+  const [mehrOffen, setMehrOffen] = useState(false);
+
+  // Höchstens fünf Ziele in der unteren Leiste; der Rest liegt hinter „Mehr".
+  const direkt = punkte.length > 5 ? punkte.slice(0, 4) : punkte;
+  const weitere = punkte.length > 5 ? punkte.slice(4) : [];
 
   const punkt = (p: Punkt) => (
     <button
@@ -138,14 +145,83 @@ export function AppShell({
           </div>
         </div>
 
-        <nav className="app-container app-mobile-nav" aria-label={`${name} Bereiche`}>
-          {punkte.map(punkt)}
-        </nav>
       </header>
 
-      <main className="app-main">
+      <main className="app-main app-inhalt">
         <div className="app-container">{children}</div>
       </main>
+
+      <nav className="app-tabbar" aria-label={`${name} Bereiche`}>
+        <div className="app-tabbar__row">
+          {direkt.map((p) => (
+            <button
+              key={p.id}
+              type="button"
+              className={`app-tabbar__item${p.id === aktiv ? ' is-active' : ''}`}
+              onClick={() => {
+                setMehrOffen(false);
+                onNavigate(p.id);
+              }}
+              aria-current={p.id === aktiv ? 'page' : undefined}
+            >
+              <span className="app-tabbar__icon">
+                {p.icon}
+                {p.badge ? <span className="app-count">{p.badge}</span> : null}
+              </span>
+              <span className="app-tabbar__text">{p.kurz ?? p.label}</span>
+            </button>
+          ))}
+
+          {weitere.length > 0 && (
+            <button
+              type="button"
+              className={`app-tabbar__item${weitere.some((p) => p.id === aktiv) ? ' is-active' : ''}`}
+              onClick={() => setMehrOffen((offen) => !offen)}
+              aria-expanded={mehrOffen}
+              aria-haspopup="menu"
+            >
+              <span className="app-tabbar__icon">
+                <svg
+                  width="20"
+                  height="20"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2"
+                  strokeLinecap="round"
+                  aria-hidden="true"
+                >
+                  <circle cx="5" cy="12" r="1" />
+                  <circle cx="12" cy="12" r="1" />
+                  <circle cx="19" cy="12" r="1" />
+                </svg>
+              </span>
+              <span className="app-tabbar__text">Mehr</span>
+            </button>
+          )}
+        </div>
+
+        {mehrOffen && weitere.length > 0 && (
+          <div className="app-tabbar__mehr" role="menu">
+            {weitere.map((p) => (
+              <button
+                key={p.id}
+                type="button"
+                role="menuitem"
+                className={p.id === aktiv ? 'is-active' : undefined}
+                onClick={() => {
+                  setMehrOffen(false);
+                  onNavigate(p.id);
+                }}
+              >
+                {p.icon}
+                <span>{p.label}</span>
+                {p.badge ? <span className="app-count">{p.badge}</span> : null}
+              </button>
+            ))}
+          </div>
+        )}
+      </nav>
 
       {!ohneFuss && (
         <footer className="app-footer">

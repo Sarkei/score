@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useMemo } from 'react';
+import React, { useState, useEffect, useMemo, useRef } from 'react';
 import {
   ArrowUpDown,
   Award,
@@ -134,25 +134,28 @@ export default function NewGameForm({
     }
   }, [presets, gameCustomName, selectedPresetId]);
 
-  // Beim ersten Laden die erste Vorlage setzen
+  // Beim ersten Laden die erste Vorlage setzen. Danach nie wieder automatisch
+  // eingreifen — sonst springt die Auswahl „Eigene Regeln" sofort zurück.
+  const startVorlageGesetzt = useRef(false);
   useEffect(() => {
-    if (presets.length > 0 && !selectedPresetId) {
-      const first = presets[0];
-      setSelectedPresetId(first.id);
-      setGameCustomName(first.name);
-      setSettings({
-        name: first.name,
-        winCondition: first.winCondition,
-        targetScore: first.targetScore,
-        gameMode: first.gameMode,
-        teamConfig: first.teamConfig,
-        minPlayers: first.minPlayers ?? null,
-        maxPlayers: first.maxPlayers ?? null,
-        roundLimits: first.roundLimits,
-        generalRoundLimit: first.generalRoundLimit ?? null,
-      });
-      setTeamConfig(first.gameMode === 'teams' ? first.teamConfig || '2_teams' : 'custom');
-    }
+    if (startVorlageGesetzt.current || presets.length === 0) return;
+    startVorlageGesetzt.current = true;
+    if (selectedPresetId) return;
+    const first = presets[0];
+    setSelectedPresetId(first.id);
+    setGameCustomName(first.name);
+    setSettings({
+      name: first.name,
+      winCondition: first.winCondition,
+      targetScore: first.targetScore,
+      gameMode: first.gameMode,
+      teamConfig: first.teamConfig,
+      minPlayers: first.minPlayers ?? null,
+      maxPlayers: first.maxPlayers ?? null,
+      roundLimits: first.roundLimits,
+      generalRoundLimit: first.generalRoundLimit ?? null,
+    });
+    setTeamConfig(first.gameMode === 'teams' ? first.teamConfig || '2_teams' : 'custom');
   }, [presets, selectedPresetId]);
 
   // Zu viele Spieler entfernen, wenn die Maximalgrenze der Vorlage sinkt
@@ -645,11 +648,12 @@ export default function NewGameForm({
           <select
             id="preset-select"
             className="app-select"
-            value={selectedPresetId}
+            value={selectedPresetId || 'custom'}
             onChange={(e) => {
               const val = e.target.value;
               if (val === 'custom') {
                 setSelectedPresetId('');
+                setGameCustomName('Eigene Regeln');
                 handleSettingsChange('name', 'Eigene Regeln');
               } else {
                 handleSelectPreset(val);
