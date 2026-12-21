@@ -4,6 +4,16 @@ Alle nennenswerten Änderungen an diesem Projekt. Format nach
 [Keep a Changelog](https://keepachangelog.com/de/1.1.0/), Versionen nach
 [SemVer](https://semver.org/lang/de/).
 
+## [2.2.0] — 21.12.2026
+
+### Geändert
+- **Hell ist der Startzustand**, dunkel bleibt über die Einstellung wählbar und dauerhaft
+  gespeichert (Design-Regel von Tim, einheitlich über alle Apps; vorher dunkel als Standard).
+  Ohne Aufblitzen beim Laden, theme-color und iOS-Statusleisten-Stil folgen dem neuen Standard.
+- Paketname von `react-example` auf `scoretab` korrigiert (Template-Rest).
+- Deployment zieht auf diesen Stand nach: Der Live-Container lief zuletzt drei Commits
+  hinter dem Repository (die schwebende Pille war ausgeliefert, aber noch nicht im Netz).
+
 ## [2.1.2] — 13.12.2026
 
 ### Geändert

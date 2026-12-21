@@ -1,4 +1,4 @@
-# Stand ScoreTab — 12.12.2026
+# Stand ScoreTab — 21.12.2026
 
 ## Läuft
 
@@ -6,7 +6,7 @@ Punktezähler für Karten- und Brettspielrunden. Ein Express-Prozess liefert Obe
 Zustand in SQLite, Container `scoretab`, live auf `https://score.nas-timgreen.com`.
 
 - **Oberfläche im gemeinsamen Gerüst** (`src/design/`): Kopfzeile, Navigation, Seitenköpfe,
-  Karten, Kennzahlen, Tabellen. Palette „Anzeigetafel" (Petrol), hell und dunkel.
+  Karten, Kennzahlen, Tabellen. Palette „Anzeigetafel" (Petrol), hell als Standard, dunkel über die Einstellung.
 - **Echte Adressen:** `/`, `/spiel`, `/spiele`, `/vorlagen`, `/spieler`, `/bestenliste`,
   `/historie` — Lesezeichen und Zurück-Knopf funktionieren.
 - **Spieler und Gruppen**, zu benannten Gruppen bündeln und mit einem Griff in eine Runde laden.

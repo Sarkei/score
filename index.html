@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="de" data-theme="dark">
+<html lang="de" data-theme="light">
   <head>
     <meta charset="UTF-8" />
     <link rel="icon" href="/favicon-32.png" sizes="32x32" />
@@ -12,21 +12,22 @@
     <script>
       /*
        * Ohne Aufblitzen: die gespeicherte Wahl steht vor dem ersten Zeichnen.
-       * Dunkel ist der Standard — eine Zähl-App, oft abends am Tisch benutzt.
+       * Hell ist der Standard, dunkel bleibt über die Einstellung wählbar
+       * (Tims Design-Regel, einheitlich über alle Apps).
        */
       try {
         var wahl = localStorage.getItem('scoretab_theme');
-        document.documentElement.dataset.theme = wahl === 'light' ? 'light' : 'dark';
+        document.documentElement.dataset.theme = wahl === 'dark' ? 'dark' : 'light';
       } catch (e) {
-        document.documentElement.dataset.theme = 'dark';
+        document.documentElement.dataset.theme = 'light';
       }
     </script>
 
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <meta name="description" content="ScoreTab — Punkte in Runden zählen, Spieler und Vorlagen verwalten, Gewinner auswerten." />
-    <meta name="theme-color" content="#0c1214" />
+    <meta name="theme-color" content="#f1f4f4" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
-    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
     <meta name="apple-mobile-web-app-title" content="ScoreTab" />
     <meta name="mobile-web-app-capable" content="yes" />
     <title>ScoreTab</title>

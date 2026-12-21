@@ -47,9 +47,9 @@ const THEME_SCHLUESSEL = 'scoretab_theme';
  */
 export function useTheme() {
   const [theme, setTheme] = useState<'dark' | 'light'>(() =>
-    typeof document !== 'undefined' && document.documentElement.dataset.theme === 'light'
-      ? 'light'
-      : 'dark',
+    typeof document !== 'undefined' && document.documentElement.dataset.theme === 'dark'
+      ? 'dark'
+      : 'light',
   );
 
   function anwenden(neu: 'dark' | 'light') {
@@ -148,6 +148,7 @@ export function AppShell({
       </header>
 
       <main className="app-main app-inhalt">
+
         <div className="app-container">{children}</div>
       </main>
 
